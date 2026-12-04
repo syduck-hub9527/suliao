@@ -60,6 +60,23 @@
   var controller = null;
   var timer = null;
 
+  // 页面结构与脚本版本不匹配时（例如浏览器拿到缓存的旧脚本）直接提示，而不是白屏
+  ['q', 'sort', 'rows', 'status'].forEach(function (key) {
+    if (!el[key]) {
+      var statusEl = document.getElementById('status');
+      if (statusEl) {
+        statusEl.textContent = '页面已更新，请刷新后重试';
+      }
+      throw new Error('missing element: ' + key);
+    }
+  });
+
+  window.addEventListener('error', function () {
+    if (el.status && !el.status.textContent) {
+      el.status.textContent = '页面脚本出错，请刷新重试';
+    }
+  });
+
   /* ---------- 基础工具 ---------- */
 
   function setStatus(text, kind) {

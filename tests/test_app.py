@@ -6,6 +6,7 @@
 from __future__ import annotations
 
 import os
+import re
 import tempfile
 import unittest
 from pathlib import Path
@@ -51,6 +52,16 @@ class SuliaoAppTestCase(unittest.TestCase):
         followed = self.client.get("/login?next=/", follow_redirects=True)
         self.assertEqual(followed.status_code, 200)
         self.assertIn("塑胶原料", followed.get_data(as_text=True))
+
+    def test_static_assets_are_versioned(self) -> None:
+        # 资源 URL 带内容指纹，避免浏览器拿旧 app.js 跑新页面
+        html = self.client.get("/").get_data(as_text=True)
+        self.assertRegex(html, r"/static/app\.css\?v=[0-9a-f]{8}")
+        self.assertRegex(html, r"/static/app\.js\?v=[0-9a-f]{8}")
+        version = re.search(r"app\.js\?v=([0-9a-f]{8})", html).group(1)
+        response = self.client.get(f"/static/app.js?v={version}")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.mimetype, "application/javascript")
 
     # ---------- 初始化数据 ----------
 

@@ -20,6 +20,7 @@ def index():
         "index.html",
         unit=UNIT,
         per_page=current_app.config["PER_PAGE_DEFAULT"],
+        asset_version=current_app.config["ASSET_VERSION"],
     )
 
 

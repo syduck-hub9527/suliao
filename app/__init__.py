@@ -5,6 +5,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import os
 from pathlib import Path
 
@@ -19,6 +20,16 @@ CSP = (
     "default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; "
     "form-action 'self'; frame-ancestors 'none'; base-uri 'self'"
 )
+
+
+def _asset_version() -> str:
+    """静态资源内容指纹：文件一变，引用 URL 就变，浏览器不会拿旧缓存跑新页面。"""
+    digest = hashlib.sha256()
+    for name in ("app.css", "app.js"):
+        path = BASE_DIR / "static" / name
+        if path.exists():
+            digest.update(path.read_bytes())
+    return digest.hexdigest()[:8]
 
 
 def _default_db_path() -> str:
@@ -38,6 +49,7 @@ def create_app(overrides: dict | None = None) -> Flask:
     app.config.update(
         DB_PATH=_default_db_path(),
         PER_PAGE_DEFAULT=DEFAULT_PER_PAGE,
+        ASSET_VERSION=_asset_version(),
         MAX_CONTENT_LENGTH=MAX_BODY_BYTES,
         SEND_FILE_MAX_AGE_DEFAULT=0,
     )
