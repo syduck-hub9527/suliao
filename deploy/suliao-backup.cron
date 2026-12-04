@@ -1,0 +1,4 @@
+# /etc/cron.d/suliao-backup —— 每日 03:00 以 suliao 用户备份，保留 7 天
+SHELL=/bin/sh
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+0 3 * * * suliao /opt/suliao/app/deploy/backup.sh >> /var/log/suliao-backup.log 2>&1

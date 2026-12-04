@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light">
+  <meta name="csrf-token" content="{{ csrf_token }}">
+  <title>塑胶原料 · 进货价</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
+</head>
+<body data-unit="{{ unit }}" data-per-page="{{ per_page }}">
+  <header class="topbar">
+    <h1 class="brand">塑胶原料 <span>进货价</span></h1>
+    <div class="topbar-actions">
+      <button id="add-btn" class="btn primary" type="button">新增货品</button>
+      <form method="post" action="{{ url_for('pages.logout') }}" class="inline">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <button class="btn ghost" type="submit">退出</button>
+      </form>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section class="panel search" aria-label="搜索与筛选">
+      <div class="field field-grow">
+        <label for="q">关键词</label>
+        <input id="q" name="q" type="search" inputmode="search" autocomplete="off" spellcheck="false"
+               placeholder="品名、型号或拼音，例如 UV-531 / chouweiji / cwj">
+      </div>
+      <div class="field field-price">
+        <label for="min">最低价</label>
+        <input id="min" name="min" type="text" inputmode="decimal" autocomplete="off" placeholder="{{ unit }}">
+      </div>
+      <div class="field field-price">
+        <label for="max">最高价</label>
+        <input id="max" name="max" type="text" inputmode="decimal" autocomplete="off" placeholder="{{ unit }}">
+      </div>
+      <div class="field field-sort">
+        <label for="sort">排序</label>
+        <select id="sort" name="sort">
+          <option value="relevance">相关度</option>
+          <option value="price_asc">价格从低到高</option>
+          <option value="price_desc">价格从高到低</option>
+          <option value="updated">最近更新</option>
+        </select>
+      </div>
+      <button id="clear-btn" class="btn ghost clear" type="button">清除条件</button>
+    </section>
+
+    <p class="status" id="status" role="status" aria-live="polite"></p>
+
+    <section class="panel">
+      <table class="list" id="list">
+        <caption class="sr-only">货品与进货价列表，价格单位为元/公斤</caption>
+        <thead>
+          <tr>
+            <th scope="col">品名</th>
+            <th scope="col" class="num">价（元/公斤）</th>
+            <th scope="col" class="actions-col"><span class="sr-only">操作</span></th>
+          </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <div id="empty" class="empty" hidden>
+        <p id="empty-text"></p>
+        <button id="empty-action" class="btn" type="button" hidden></button>
+      </div>
+    </section>
+
+    <nav class="pager" id="pager" aria-label="分页" hidden>
+      <button id="prev" class="btn ghost" type="button">上一页</button>
+      <span id="page-info" class="page-info"></span>
+      <button id="next" class="btn ghost" type="button">下一页</button>
+    </nav>
+  </main>
+
+  <dialog id="edit-dialog" class="dialog">
+    <form id="edit-form" novalidate>
+      <h2 id="edit-title">新增货品</h2>
+      <div class="field">
+        <label for="edit-name">品名</label>
+        <input id="edit-name" name="name" type="text" maxlength="120" autocomplete="off" required>
+        <p class="hint" id="name-error" hidden></p>
+      </div>
+      <div class="field">
+        <label for="edit-price">进货价（元/公斤）</label>
+        <input id="edit-price" name="price" type="text" inputmode="decimal" autocomplete="off" required>
+        <p class="hint" id="price-error" hidden></p>
+      </div>
+      <p class="hint error" id="form-error" hidden></p>
+      <div class="dialog-actions">
+        <button id="edit-cancel" class="btn ghost" type="button">取消</button>
+        <button id="edit-save" class="btn primary" type="submit">保存</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="confirm-dialog" class="dialog dialog-narrow">
+    <h2>删除货品</h2>
+    <p id="confirm-text" class="confirm-text"></p>
+    <div class="dialog-actions">
+      <button id="confirm-cancel" class="btn ghost" type="button" autofocus>取消</button>
+      <button id="confirm-delete" class="btn danger" type="button">删除</button>
+    </div>
+  </dialog>
+
+  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</body>
+</html>

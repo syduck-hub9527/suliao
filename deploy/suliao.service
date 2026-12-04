@@ -1,0 +1,39 @@
+[Unit]
+Description=Suliao price service (Flask + waitress + SQLite, no container)
+Documentation=https://github.com/syduck-hub9527/suliao
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=suliao
+Group=suliao
+WorkingDirectory=/opt/suliao/app
+EnvironmentFile=/opt/suliao/app/.env
+ExecStart=/opt/suliao/venv/bin/waitress-serve --host=127.0.0.1 --port=8000 --threads=4 --connection-limit=128 wsgi:app
+ExecReload=/bin/kill -HUP $MAINPID
+Restart=always
+RestartSec=3
+TimeoutStopSec=15
+
+# 2 核 2 GiB 主机上的硬约束：内存封顶、只读系统目录、单可写数据目录
+MemoryMax=256M
+MemoryHigh=200M
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictNamespaces=true
+LockPersonality=true
+ReadWritePaths=/var/lib/suliao
+
+# 日志走 journald，由 SystemMaxUse=100M 统一限容
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

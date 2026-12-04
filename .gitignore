@@ -1,0 +1,21 @@
+# 运行产物
+var/
+*.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# 编辑器与系统
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

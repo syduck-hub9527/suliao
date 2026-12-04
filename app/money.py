@@ -1,0 +1,43 @@
+"""金额解析与展示。
+
+内部只用整数“分/公斤”。解析走 Decimal，拒绝浮点、负值、空白和超过两位小数。
+"""
+
+from __future__ import annotations
+
+from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
+
+PRICE_MAX = Decimal("1000000")
+PRICE_ERROR_EMPTY = "请填写进货价（元/公斤）"
+PRICE_ERROR_NUMBER = "进货价必须是数字"
+PRICE_ERROR_NEGATIVE = "进货价不能为负数"
+PRICE_ERROR_PRECISION = "进货价最多两位小数"
+PRICE_ERROR_RANGE = "进货价超出允许范围"
+
+
+def parse_price_fen(raw: object) -> int:
+    if raw is None:
+        raise ValueError(PRICE_ERROR_EMPTY)
+    if isinstance(raw, bool):
+        raise ValueError(PRICE_ERROR_NUMBER)
+    text = str(raw).strip()
+    if not text:
+        raise ValueError(PRICE_ERROR_EMPTY)
+    try:
+        value = Decimal(text)
+    except (InvalidOperation, ValueError):
+        raise ValueError(PRICE_ERROR_NUMBER)
+    if not value.is_finite():
+        raise ValueError(PRICE_ERROR_NUMBER)
+    if value < 0:
+        raise ValueError(PRICE_ERROR_NEGATIVE)
+    if -value.as_tuple().exponent > 2:
+        raise ValueError(PRICE_ERROR_PRECISION)
+    if value > PRICE_MAX:
+        raise ValueError(PRICE_ERROR_RANGE)
+    return int((value * 100).to_integral_value(rounding=ROUND_HALF_UP))
+
+
+def price_text(fen: int) -> str:
+    """整数分转成固定的两位小数字符串，供接口与前端口径一致。"""
+    return f"{fen // 100}.{fen % 100:02d}"

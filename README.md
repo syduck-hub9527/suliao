@@ -2,7 +2,58 @@
 
 供采购人员在电脑或手机上查找塑胶原料、核对每公斤进货价并维护货品。第一次打开正式系统时，目录应已有来自《塑胶原料价目表.xlsx》的 **105 项货品**。后续新增、调价、更名和删除都在系统里完成。
 
-**当前交付阶段为项目规格。** 本次 `main` 仅发布这份 README。下文约定待实现的功能、数据口径、部署方式和验收条件。可运行的 Python 服务、前端、初始数据包和容器配置将在开发交付时提供。
+**当前交付阶段：可运行首版。** 本分支已包含 Python 服务（`app/`、`wsgi.py`）、原生前端（`templates/`、`static/`）、部署文件（`deploy/`）、示例数据包（`seeds/seed.example.json`）与验收测试（`tests/`）。正式 105 项数据包按 6.3 节私下提供，不进入公开仓库。
+
+**运行形态约束：不使用容器。** 应用直接以 Python 虚拟环境 + systemd 常驻在 Ubuntu 主机上，由宿主机 Nginx 终止 HTTPS。部署不安装 Docker、不安装 Node.js、不引入 Redis、PostgreSQL 或消息队列。
+
+## 0. 目标硬件与前后端开发语言
+
+### 0.1 目标主机
+
+| 项 | 实测规格 | 对本项目的影响 |
+| --- | --- | --- |
+| CPU | 2 核 | WSGI 单进程多线程足够，不做多 worker 并行 |
+| 内存 | 2 GiB（部署前已用约 0.68 GiB） | 常驻服务必须控制在 200 MiB 内，禁用重型运行时 |
+| 系统盘 | 40 GiB（部署前已用约 5 GiB） | 代码、虚拟环境、数据库、备份合计不超过 1 GiB |
+| 峰值带宽 | 200 Mbps | 页面与接口均为文字，无图片带宽压力 |
+| 操作系统 | Ubuntu（22.04 LTS 或 24.04 LTS） | 使用发行版自带的 python3.12、nginx、sqlite3 包 |
+
+### 0.2 后端开发语言
+
+| 项 | 选型 |
+| --- | --- |
+| 语言 | **Python 3.12**（CPython，发行版自带） |
+| Web 框架 | **Flask 3.x**（Jinja2 模板 + 路由） |
+| WSGI 服务器 | **waitress**（纯 Python，单进程多线程，常驻内存低于 gunicorn 多 worker） |
+| 数据库 | **SQLite 3**，通过标准库 `sqlite3` 直连，不引入 ORM |
+| 拼音检索 | `pypinyin`（纯 Python，无编译依赖） |
+| 依赖总量 | 4 个包（Flask、waitress、pypinyin、itsdangerous 传递依赖），虚拟环境约 60–90 MiB |
+
+后端不写 TypeScript、不写 Go、不写 Java，也不提供独立的 Node 服务。
+
+### 0.3 前端开发语言
+
+| 项 | 选型 |
+| --- | --- |
+| 标记 | **HTML5**，由 Jinja2 在服务端渲染首屏 |
+| 样式 | **CSS3** 原生手写，单文件 `app.css`，不使用 Tailwind、Sass、PostCSS 等编译链 |
+| 脚本 | **JavaScript（ES2020）原生浏览器 API**：`fetch`、`URLSearchParams`、`Intl.NumberFormat`、`AbortController` |
+| 框架 | 无。不使用 React、Vue、Svelte，因此不装 Node.js、不装 npm、无打包器、无 `node_modules` |
+| 资源 | 无外部字体、无 CDN、无第三方脚本；首屏静态资源合计目标 < 100 KB |
+
+前端只通过同源 JSON 接口与后端通信，页面刷新与接口调用共用同一套数据口径。金额格式化与单位展示在浏览器侧完成，业务校验以服务端为准。
+
+### 0.4 本地运行（开发与验收）
+
+```bash
+python3 -m venv .venv && . .venv/bin/activate
+pip install -r requirements.txt
+python -m app.seed --source seeds/seed.example.json     # 写入示例数据（20 条）
+SULIAO_ADMIN_PASSWORD='dev-pass' python wsgi.py         # 打开 http://127.0.0.1:8000
+python -m unittest discover -s tests -v                 # 26 项接口与检索测试
+```
+
+示例数据包只有 20 条，仅用于联调、演示与测试，价格均为示例值；正式数据包固定 105 条，导入时用 `--expect-count 105` 校验。管理员密码哈希用 `python -m app.passwd` 生成，会话密钥用 `python -m app.passwd --secret` 生成。
 
 ## 1. 初始数据从哪里来
 
@@ -38,7 +89,7 @@
 | `半透明` | 找到“ABS半透明增韧” |
 | `ABS 增韧` | 同时匹配两个关键词，覆盖“ABS增韧剂”和“ABS半透明增韧” |
 | `uv531` 或 `ＵＶ－５３１` | 都能定位原表中的“UV-531”，结果仍显示原始型号 |
-| `chouweiji` 或 `cwj` | 以全拼或拼音首字母检索“除味剂” |
+| `chuweiji` 或 `cwj` | 以全拼或拼音首字母检索“除味剂” |
 | 输入关键词并填写最低价、最高价 | 在关键词命中结果中筛选价格，包含两个端点 |
 | 改成价格升序或降序 | 按价格数值排序，价格相同时按稳定顺序返回 |
 
@@ -75,11 +126,11 @@
 | 删除确认 | 显示目标品名，取消和删除动作可区分；默认焦点放在取消按钮上 |
 | 加载、空库、无匹配及故障 | 单独呈现各自状态；空库提供新增入口，无匹配提供清除条件，故障提供重试 |
 
-使用系统字体、浅灰背景、白色内容面板、细分隔线和蓝色主操作。表单支持键盘操作、可见焦点和明确的文本反馈。单位、错误及删除后果通过文字表达，避免仅靠颜色区分。
+使用系统字体栈（`-apple-system`、`PingFang SC`、`Noto Sans CJK` 等本机字体）、浅灰背景、白色内容面板、细分隔线和蓝色主操作。表单支持键盘操作、可见焦点和明确的文本反馈。单位、错误及删除后果通过文字表达，避免仅靠颜色区分。样式与脚本各为单个静态文件，由 Nginx 直接下发并启用缓存头，不经模板渲染。
 
 ## 5. Python 后端与持久化设计
 
-建议首版采用 **Python 3.12、Flask、Waitress 和 SQLite**。浏览器与 Python 服务同源通信，面向单台服务器部署。SQLite 文件放在持久化目录，应用容器可独立更新。
+首版采用 **Python 3.12 + Flask 3.x + waitress + SQLite**，运行在 /opt/suliao 的虚拟环境中，由 systemd 托管。浏览器与 Python 服务同源通信（Nginx 反向代理到 `127.0.0.1:8000`），面向单台服务器部署。
 
 | 数据字段 | 用途 |
 | --- | --- |
@@ -93,6 +144,8 @@
 | `seed_version` | 在独立元数据表中记录一次性初始化版本 |
 
 金额输入以十进制转换成整数分。API 对外统一返回两位小数的价格字符串；排序、范围筛选和相等比较在整数列上执行。写操作使用参数化 SQL 和事务。修改时同时维护报价、检索文本、更新时间和版本号。首版数据规模很小，优先验证匹配准确度；数据增长后可根据实测增加全文索引。
+
+**连接与内存基线。** 每个请求从同一进程的连接池取用连接，启动时统一设置：`journal_mode=WAL`、`synchronous=NORMAL`、`cache_size=-16000`（约 16 MiB 页缓存）、`mmap_size=0`、`busy_timeout=5000`。禁用 mmap 以免 2 GiB 机器上 RSS 随页面访问虚增。
 
 ### 建议接口契约
 
@@ -110,33 +163,152 @@
 
 输入错误返回 `400` 并标记对应字段，未登录返回 `401`，无效请求凭据返回 `403`，不存在的货品返回 `404`。重复品名或版本冲突返回 `409`。生产环境仅向已登录用户返回报价，写操作校验会话和防跨站请求令牌。
 
-## 6. 自有服务器部署方案
+## 6. 自有服务器部署方案（不使用容器）
 
-**适用阶段：可运行版本发布后。** 当前只克隆此分支，可以阅读和评审设计；目前没有可启动的容器或服务。后续发布应提供依赖清单、启动入口、Compose 配置、环境变量示例及与本次价目表对应的私有初始化数据包。
+**适用阶段：部署可运行首版。** 本分支已包含 `requirements.txt`、`wsgi.py` 入口、`deploy/suliao.service`、`deploy/nginx-suliao.conf`、`.env.example`、`deploy/backup.sh` 与 `deploy/suliao-backup.cron`，按 6.3 顺序执行即可上线。正式 105 项数据包仍需私下提供。
 
-| 部署项 | 约定 |
-| --- | --- |
-| 主机 | 一台 Linux 服务器，预装 Docker Engine 和 Compose 插件 |
-| 应用进程 | 生产 WSGI 服务，默认容器端口 8000 |
-| 对外访问 | 反向代理负责 HTTPS，应用端口仅绑定服务器回环地址或受控内网 |
-| 管理员密码与会话密钥 | 部署时生成，使用受限环境文件或密钥管理服务保存 |
-| 持久化 | 将数据库目录挂载到命名卷或持久磁盘，并授予应用用户读写权限 |
-| 初始报价 | 首次部署时从受控路径提供已核对的数据包，运行日志不逐条输出报价 |
+### 6.1 为什么不用 Docker
 
-### 首次上线顺序
+| 对比项 | 容器方案 | 本机方案 |
+| --- | --- | --- |
+| 常驻内存 | dockerd + containerd 约 100–150 MiB | 0 |
+| 磁盘 | 镜像层与构建缓存常占 1 GiB 以上 | 虚拟环境 60–90 MiB |
+| 启动 | 依赖容器引擎先就绪 | systemd 直接拉起，秒级 |
+| 单服务单机 | 无隔离收益 | 无额外复杂度 |
 
-1. 获取可运行版本的 `main`，记录部署的提交号，核对该版本包含启动文件和数据库初始化逻辑。
-2. 准备持久化目录、管理员凭据、会话密钥和首版数据包。确认数据库与静态网页目录分开。
-3. 启动应用，等待健康检查成功。通过受控访问地址登录，确认初始目录有 **105 项**。
-4. 从原表开头、中间、末尾各取一项，核对品名、价格和单位。分别抽查文本型报价和数值型报价。
-5. 验证生产域名、HTTPS、登录及退出。手机与桌面各完成一次搜索和取消编辑，再开放给采购人员。
+2 核 2 GiB 的机器上，容器引擎的开销已接近应用本身的十倍，因此不引入容器。也不需要 Kubernetes、Compose 或独立数据库进程。
 
-### 更新、备份与恢复
+### 6.2 组件与资源预算
 
-- **更新。** 更新前备份数据库，记下当前提交号与数据库版本。部署新版本时复用原持久化目录。启动后检查初始化标记，核对最近修改的报价。
-- **备份。** 运行中使用 SQLite 在线备份接口生成一致快照，并在另一位置保存。若数据库开启 WAL，单独复制正在写入的主文件可能遗漏最新事务。
-- **恢复。** 在单独的临时数据目录恢复快照，检查完整性、记录数和最近修改的价格。验证成功后，在维护窗口中切换到恢复后的数据目录。
-- **排查。** 重启后价格还原，优先检查挂载目录和初始化版本；只有部分初始货品，优先检查文本型报价解析；能按品名查到但价格排序异常，检查数据库价格列和比较规则。
+| 组件 | 安装方式 | 常驻内存 | 磁盘 |
+| --- | --- | --- | --- |
+| Python 3.12 + venv | `apt install python3.12 python3.12-venv` | — | 约 40 MiB |
+| Flask / waitress 应用 | `pip install -r requirements.txt` | 70–110 MiB | 约 30 MiB |
+| SQLite 数据库 | 标准库 + `sqlite3` 命令行 | ≤ 16 MiB 页缓存 | < 5 MiB |
+| Nginx（单 worker） | `apt install nginx` | 8–15 MiB | 约 5 MiB |
+| systemd + journald | 系统自带，`SystemMaxUse=100M` | — | ≤ 100 MiB 日志 |
+
+合计常驻 < 200 MiB、磁盘占用 < 1 GiB，在 2 GiB / 40 GiB 上留足余量。不安装 Node.js、Docker、Redis、PostgreSQL。
+
+### 6.3 首次上线顺序
+
+1. 安装系统依赖并建立专用用户与目录。
+
+   ```bash
+   sudo apt update
+   sudo apt install -y python3.12 python3.12-venv nginx sqlite3 certbot python3-certbot-nginx
+   sudo useradd --system --home /opt/suliao --shell /usr/sbin/nologin suliao
+   sudo mkdir -p /opt/suliao/app /var/lib/suliao /var/backups/suliao
+   sudo chown -R suliao:suliao /opt/suliao /var/lib/suliao /var/backups/suliao
+   ```
+
+2. 取出可运行版本，记录提交号，建立虚拟环境并安装依赖。
+
+   ```bash
+   sudo -u suliao git clone [REPO_URL] /opt/suliao/app
+   git -C /opt/suliao/app rev-parse HEAD
+   sudo -u suliao python3.12 -m venv /opt/suliao/venv
+   sudo -u suliao /opt/suliao/venv/bin/pip install -r /opt/suliao/app/requirements.txt
+   ```
+
+3. 写入运行凭据。管理员密码只存哈希，会话密钥随机生成，权限 600，归 `suliao` 用户。
+
+   ```bash
+   sudo -u suliao sh -c 'umask 077; printf "SULIAO_ADMIN_PASSWORD_HASH=%s\nSULIAO_SECRET=%s\nSULIAO_DB=/var/lib/suliao/suliao.sqlite3\n" \
+     "[PASSWORD_HASH]" "$(python3.12 -c "import secrets;print(secrets.token_urlsafe(48))")" > /opt/suliao/app/.env'
+   ```
+
+4. 放置私有初始化数据包并首次建库，确认 105 条入库。
+
+   ```bash
+   sudo -u suliao /opt/suliao/venv/bin/python -m app.seed --source /opt/suliao/seed.json --expect-count 105
+   sudo -u suliao sqlite3 /var/lib/suliao/suliao.sqlite3 "select count(*) from products;"
+   ```
+
+5. 写入 systemd 单元 `/etc/systemd/system/suliao.service`（仓库中的 `deploy/suliao.service` 即为此文件，可直接复制），限制内存上限并禁止提权。
+
+   ```ini
+   [Unit]
+   Description=Suliao price service
+   After=network.target
+
+   [Service]
+   User=suliao
+   Group=suliao
+   WorkingDirectory=/opt/suliao/app
+   EnvironmentFile=/opt/suliao/app/.env
+   ExecStart=/opt/suliao/venv/bin/waitress-serve --host=127.0.0.1 --port=8000 --threads=4 wsgi:app
+   Restart=always
+   RestartSec=3
+   MemoryMax=256M
+   NoNewPrivileges=true
+   PrivateTmp=true
+   ProtectSystem=strict
+   ProtectHome=true
+   ReadWritePaths=/var/lib/suliao
+
+   [Install]
+   WantedBy=multi-user.target
+   ```
+
+   ```bash
+   sudo systemctl daemon-reload
+   sudo systemctl enable --now suliao
+   curl -fsS http://127.0.0.1:8000/health
+   ```
+
+6. 配置 Nginx 反向代理与 HTTPS（站点配置见 `deploy/nginx-suliao.conf`）。应用端口只绑回环，公网仅开放 80/443。
+
+   ```nginx
+   server {
+       listen 80;
+       server_name [DOMAIN];
+
+       location /static/ {
+           alias /opt/suliao/app/static/;
+           expires 7d;
+           add_header Cache-Control "public";
+       }
+
+       location / {
+           proxy_pass http://127.0.0.1:8000;
+           proxy_set_header Host $host;
+           proxy_set_header X-Real-IP $remote_addr;
+           proxy_set_header X-Forwarded-Proto $scheme;
+           proxy_read_timeout 30s;
+           client_max_body_size 1m;
+       }
+   }
+   ```
+
+   ```bash
+   sudo ln -s /etc/nginx/sites-available/suliao /etc/nginx/sites-enabled/suliao
+   sudo nginx -t && sudo systemctl reload nginx
+   sudo certbot --nginx -d [DOMAIN]
+   ```
+
+7. 限制日志占用，避免 40 GiB 盘被日志吃掉。
+
+   ```bash
+   sudo sed -i 's/^#\?SystemMaxUse=.*/SystemMaxUse=100M/' /etc/systemd/journald.conf
+   sudo systemctl restart systemd-journald
+   ```
+
+8. 核对验收：登录后确认目录 **105 项**；从原表开头、中间、末尾各取一项，分别抽查文本型与数值型报价；手机与桌面各完成一次搜索和取消编辑，再开放给采购人员。
+
+### 6.4 更新、备份与恢复
+
+- **更新。** 先备份数据库并记下当前提交号。`git fetch && git checkout [COMMIT]` → `pip install -r requirements.txt` → 执行迁移脚本（无框架迁移工具，使用带版本号的 SQL 脚本）→ `systemctl restart suliao` → `curl -fsS http://127.0.0.1:8000/health`。失败时切回上一提交号并恢复备份。
+- **备份。** 用 SQLite 在线备份接口生成一致快照，不使用 `cp`：库开启 WAL 时直接复制主文件会遗漏最新事务。
+
+  ```bash
+  sqlite3 /var/lib/suliao/suliao.sqlite3 ".backup '/var/backups/suliao/$(date +%F).sqlite3'"
+  find /var/backups/suliao -name '*.sqlite3' -mtime +7 -delete
+  ```
+
+  仓库中的 `deploy/backup.sh` 已封装上述两步并带 `integrity_check`，`deploy/suliao-backup.cron` 为 cron.d 样例：复制到 `/etc/cron.d/suliao-backup` 后每日 03:00 以 `suliao` 用户执行；快照保留 7 天，占用不超过 50 MiB。
+- **恢复。** 在临时目录恢复快照并校验 `PRAGMA integrity_check`、记录数和最近修改的报价，确认后在维护窗口内替换 `/var/lib/suliao/suliao.sqlite3` 并重启服务。
+- **排查。** 服务起不来先看 `journalctl -u suliao -n 100 --no-pager`；重启后价格还原，检查 `EnvironmentFile` 里的数据库路径与挂载；只有部分初始货品，检查文本型报价解析；能按品名查到但价格排序异常，检查价格列是否为整数分。内存告警时先看 `systemctl status suliao` 的 Memory 峰值与 Nginx `access.log` 是否被扫描流量打满。
 
 ## 7. 交付验收
 
@@ -154,5 +326,9 @@
 | 10 | 未登录访问报价；退出后再次访问 | 报价受到会话保护，退出后需重新登录 |
 | 11 | 在手机和键盘操作场景完成查询与编辑 | 单位清楚、价格易读、按钮可达、错误信息可见 |
 | 12 | 审查页面入口与 API 路由；从备份恢复测试库 | 无 Excel 导入功能；恢复后能查到备份时的货品及报价 |
+| 13 | 在未安装 Docker 的主机执行完整部署流程 | 无 docker、dockerd、containerd 进程，部署、重启、更新均成功 |
+| 14 | 空闲 1 小时后查看资源占用 | `suliao` 进程 RSS < 200 MiB，无持续增长；磁盘增量 < 1 GiB |
+| 15 | 执行 `systemctl kill -s KILL suliao` | 10 秒内自动拉起，`/health` 恢复 ok，数据无丢失 |
+| 16 | 查看前端资源与第三方请求 | 静态资源合计 < 100 KB，无 CDN、无外部字体、无第三方脚本请求 |
 
-首版交付的判定点是：首次部署得到原表的 105 项报价，采购人员能快速查准价格，日常维护的结果经重启和备份恢复仍可核对。
+首版交付的判定点是：首次部署得到原表的 105 项报价，采购人员能快速查准价格，日常维护的结果经重启和备份恢复仍可核对，且整套服务在 2 核 2 GiB 主机上常驻内存低于 200 MiB。

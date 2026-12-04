@@ -1,0 +1,535 @@
+/* 塑胶原料进货价 — 原生 JavaScript（ES2020），无框架、无打包。 */
+(function () {
+  'use strict';
+
+  var meta = document.querySelector('meta[name="csrf-token"]');
+  var CSRF = meta ? meta.getAttribute('content') : '';
+  var body = document.body;
+  var UNIT = body.dataset.unit || '元/公斤';
+  var PER_PAGE = Number(body.dataset.perPage || 50);
+
+  function $(id) {
+    return document.getElementById(id);
+  }
+
+  var el = {
+    q: $('q'),
+    min: $('min'),
+    max: $('max'),
+    sort: $('sort'),
+    clear: $('clear-btn'),
+    add: $('add-btn'),
+    status: $('status'),
+    rows: $('rows'),
+    empty: $('empty'),
+    emptyText: $('empty-text'),
+    emptyAction: $('empty-action'),
+    pager: $('pager'),
+    prev: $('prev'),
+    next: $('next'),
+    pageInfo: $('page-info'),
+    editDialog: $('edit-dialog'),
+    editForm: $('edit-form'),
+    editTitle: $('edit-title'),
+    editName: $('edit-name'),
+    editPrice: $('edit-price'),
+    editCancel: $('edit-cancel'),
+    editSave: $('edit-save'),
+    nameError: $('name-error'),
+    priceError: $('price-error'),
+    formError: $('form-error'),
+    confirmDialog: $('confirm-dialog'),
+    confirmText: $('confirm-text'),
+    confirmCancel: $('confirm-cancel'),
+    confirmDelete: $('confirm-delete')
+  };
+
+  var state = {
+    q: '',
+    min: '',
+    max: '',
+    sort: 'relevance',
+    page: 1,
+    perPage: PER_PAGE,
+    pages: 0,
+    total: 0,
+    items: [],
+    editing: null,
+    deleting: null
+  };
+
+  var priceFormat = new Intl.NumberFormat('zh-CN', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+  });
+
+  var controller = null;
+  var timer = null;
+
+  /* ---------- 基础工具 ---------- */
+
+  function setStatus(text, kind) {
+    el.status.textContent = text || '';
+    el.status.className = 'status' + (kind === 'error' ? ' error' : '');
+  }
+
+  function showEmpty(text, actionLabel, action) {
+    el.empty.hidden = false;
+    el.emptyText.textContent = text;
+    if (actionLabel) {
+      el.emptyAction.hidden = false;
+      el.emptyAction.textContent = actionLabel;
+      el.emptyAction.onclick = action || null;
+    } else {
+      el.emptyAction.hidden = true;
+      el.emptyAction.onclick = null;
+    }
+  }
+
+  function hideEmpty() {
+    el.empty.hidden = true;
+    el.emptyAction.hidden = true;
+    el.emptyAction.onclick = null;
+  }
+
+  function api(path, options) {
+    var opts = options || {};
+    var headers = Object.assign({ Accept: 'application/json' }, opts.headers || {});
+    if (opts.body !== undefined) {
+      headers['Content-Type'] = 'application/json';
+    }
+    if (opts.method && opts.method !== 'GET') {
+      headers['X-CSRF-Token'] = CSRF;
+    }
+    var init = Object.assign({ credentials: 'same-origin' }, opts, { headers: headers });
+    return fetch(path, init).then(function (response) {
+      var parse = response.status === 204 ? Promise.resolve(null) : response.json().catch(function () {
+        return null;
+      });
+      return parse.then(function (payload) {
+        if (response.ok) {
+          return payload;
+        }
+        if (response.status === 401) {
+          window.location.href = '/login';
+        }
+        var error = new Error((payload && (payload.message || payload.error)) || '请求失败');
+        error.status = response.status;
+        error.payload = payload;
+        throw error;
+      });
+    });
+  }
+
+  function buildQuery() {
+    var params = new URLSearchParams();
+    if (state.q) params.set('q', state.q);
+    if (state.min) params.set('min', state.min);
+    if (state.max) params.set('max', state.max);
+    params.set('sort', state.sort);
+    params.set('page', String(state.page));
+    params.set('per_page', String(state.perPage));
+    return params.toString();
+  }
+
+  function hasFilter() {
+    return Boolean(state.q || state.min || state.max);
+  }
+
+  /* ---------- 列表加载与渲染 ---------- */
+
+  function load() {
+    if (controller) {
+      controller.abort();
+    }
+    controller = window.AbortController ? new AbortController() : null;
+    setStatus('加载中…');
+    hideEmpty();
+
+    var options = controller ? { signal: controller.signal } : {};
+    return api('/api/products?' + buildQuery(), options)
+      .then(function (data) {
+        state.items = data.items || [];
+        state.total = data.total || 0;
+        state.pages = data.pages || 0;
+        state.page = data.page || 1;
+        render();
+        setStatus(hasFilter() ? '命中 ' + state.total + ' 项' : '共 ' + state.total + ' 项');
+      })
+      .catch(function (error) {
+        if (error.name === 'AbortError') {
+          return;
+        }
+        state.items = [];
+        state.total = 0;
+        state.pages = 0;
+        render();
+        showEmpty('读取失败：' + error.message, '重试', load);
+        setStatus('加载失败', 'error');
+      });
+  }
+
+  function render() {
+    el.rows.textContent = '';
+
+    if (!state.items.length) {
+      el.pager.hidden = true;
+      if (hasFilter()) {
+        showEmpty('没有匹配的货品，放宽关键词或价格区间试试。', '清除条件', clearFilters);
+      } else {
+        showEmpty('目录还是空的，先新增一项货品。', '新增货品', function () {
+          openEditor(null);
+        });
+      }
+      return;
+    }
+
+    var fragment = document.createDocumentFragment();
+    state.items.forEach(function (item) {
+      fragment.appendChild(renderRow(item));
+    });
+    el.rows.appendChild(fragment);
+
+    el.pager.hidden = state.pages <= 1;
+    el.prev.disabled = state.page <= 1;
+    el.next.disabled = state.page >= state.pages;
+    el.pageInfo.textContent = '第 ' + state.page + ' / ' + state.pages + ' 页 · 共 ' + state.total + ' 项';
+  }
+
+  function renderRow(item) {
+    var tr = document.createElement('tr');
+
+    var nameCell = document.createElement('td');
+    nameCell.className = 'name-cell';
+    nameCell.textContent = item.name;
+
+    var priceCell = document.createElement('td');
+    priceCell.className = 'num';
+    var price = document.createElement('span');
+    price.className = 'price-cell';
+    price.textContent = priceFormat.format(Number(item.price));
+    var unit = document.createElement('small');
+    unit.textContent = UNIT;
+    price.appendChild(unit);
+    priceCell.appendChild(price);
+
+    var actions = document.createElement('td');
+    actions.className = 'actions';
+    var wrap = document.createElement('div');
+    wrap.className = 'row-actions';
+
+    var edit = document.createElement('button');
+    edit.type = 'button';
+    edit.className = 'btn ghost';
+    edit.textContent = '编辑';
+    edit.dataset.action = 'edit';
+    edit.dataset.id = String(item.id);
+    edit.setAttribute('aria-label', '编辑 ' + item.name);
+
+    var remove = document.createElement('button');
+    remove.type = 'button';
+    remove.className = 'btn ghost';
+    remove.textContent = '删除';
+    remove.dataset.action = 'delete';
+    remove.dataset.id = String(item.id);
+    remove.setAttribute('aria-label', '删除 ' + item.name);
+
+    wrap.appendChild(edit);
+    wrap.appendChild(remove);
+    actions.appendChild(wrap);
+
+    tr.appendChild(nameCell);
+    tr.appendChild(priceCell);
+    tr.appendChild(actions);
+    return tr;
+  }
+
+  /* ---------- 筛选交互 ---------- */
+
+  function scheduleLoad() {
+    if (timer) {
+      window.clearTimeout(timer);
+    }
+    timer = window.setTimeout(function () {
+      timer = null;
+      load();
+    }, 260);
+  }
+
+  function syncFilters() {
+    state.q = el.q.value.trim();
+    state.min = el.min.value.trim();
+    state.max = el.max.value.trim();
+    state.page = 1;
+  }
+
+  function clearFilters() {
+    el.q.value = '';
+    el.min.value = '';
+    el.max.value = '';
+    el.sort.value = 'relevance';
+    syncFilters();
+    state.sort = 'relevance';
+    load();
+    el.q.focus();
+  }
+
+  el.q.addEventListener('input', function () {
+    syncFilters();
+    scheduleLoad();
+  });
+
+  [el.min, el.max].forEach(function (input) {
+    input.addEventListener('input', function () {
+      syncFilters();
+      scheduleLoad();
+    });
+    input.addEventListener('keydown', function (event) {
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        syncFilters();
+        if (timer) {
+          window.clearTimeout(timer);
+          timer = null;
+        }
+        load();
+      }
+    });
+  });
+
+  el.sort.addEventListener('change', function () {
+    state.sort = el.sort.value;
+    state.page = 1;
+    load();
+  });
+
+  el.clear.addEventListener('click', clearFilters);
+
+  el.prev.addEventListener('click', function () {
+    if (state.page > 1) {
+      state.page -= 1;
+      load();
+    }
+  });
+
+  el.next.addEventListener('click', function () {
+    if (state.page < state.pages) {
+      state.page += 1;
+      load();
+    }
+  });
+
+  document.addEventListener('keydown', function (event) {
+    if (event.key !== '/' || event.metaKey || event.ctrlKey || event.altKey) {
+      return;
+    }
+    var target = event.target;
+    var tag = target && target.tagName ? target.tagName.toLowerCase() : '';
+    if (tag === 'input' || tag === 'textarea' || tag === 'select' || (target && target.isContentEditable)) {
+      return;
+    }
+    if (document.querySelector('dialog[open]')) {
+      return;
+    }
+    event.preventDefault();
+    el.q.focus();
+    el.q.select();
+  });
+
+  /* ---------- 编辑 / 新增 ---------- */
+
+  function clearFormErrors() {
+    el.nameError.hidden = true;
+    el.nameError.textContent = '';
+    el.priceError.hidden = true;
+    el.priceError.textContent = '';
+    el.formError.hidden = true;
+    el.formError.textContent = '';
+  }
+
+  function showFieldError(field, message) {
+    if (!message) {
+      return;
+    }
+    if (field === 'name') {
+      el.nameError.textContent = message;
+      el.nameError.hidden = false;
+    } else if (field === 'price') {
+      el.priceError.textContent = message;
+      el.priceError.hidden = false;
+    } else {
+      el.formError.textContent = message;
+      el.formError.hidden = false;
+    }
+  }
+
+  function openEditor(item) {
+    state.editing = item;
+    clearFormErrors();
+    el.editTitle.textContent = item ? '编辑货品' : '新增货品';
+    el.editName.value = item ? item.name : '';
+    el.editPrice.value = item ? String(item.price) : '';
+    el.editSave.disabled = false;
+    if (typeof el.editDialog.showModal === 'function') {
+      el.editDialog.showModal();
+    } else {
+      el.editDialog.setAttribute('open', 'open');
+    }
+    el.editName.focus();
+    el.editName.select();
+  }
+
+  function closeEditor() {
+    state.editing = null;
+    if (el.editDialog.open) {
+      el.editDialog.close();
+    } else {
+      el.editDialog.removeAttribute('open');
+    }
+  }
+
+  el.add.addEventListener('click', function () {
+    openEditor(null);
+  });
+
+  el.editCancel.addEventListener('click', closeEditor);
+
+  el.rows.addEventListener('click', function (event) {
+    var button = event.target.closest('button[data-action]');
+    if (!button) {
+      return;
+    }
+    var id = Number(button.dataset.id);
+    var item = state.items.filter(function (entry) {
+      return entry.id === id;
+    })[0];
+    if (!item) {
+      return;
+    }
+    if (button.dataset.action === 'edit') {
+      openEditor(item);
+    } else if (button.dataset.action === 'delete') {
+      openConfirm(item);
+    }
+  });
+
+  el.editForm.addEventListener('submit', function (event) {
+    event.preventDefault();
+    clearFormErrors();
+
+    var editing = state.editing;
+    var name = el.editName.value.trim();
+    var price = el.editPrice.value.trim();
+    var payload = {};
+
+    if (editing) {
+      payload.version = editing.version;
+      if (name !== editing.name) {
+        payload.name = name;
+      }
+      if (price !== String(editing.price)) {
+        payload.price = price;
+      }
+      if (!('name' in payload) && !('price' in payload)) {
+        closeEditor();
+        return;
+      }
+    } else {
+      payload.name = name;
+      payload.price = price;
+    }
+
+    el.editSave.disabled = true;
+    var request = editing
+      ? api('/api/products/' + editing.id, { method: 'PUT', body: JSON.stringify(payload) })
+      : api('/api/products', { method: 'POST', body: JSON.stringify(payload) });
+
+    request
+      .then(function (result) {
+        closeEditor();
+        return load().then(function () {
+          setStatus((editing ? '已保存：' : '已新增：') + result.name);
+        });
+      })
+      .catch(function (error) {
+        var fields = (error.payload && error.payload.fields) || {};
+        if (error.status === 400) {
+          showFieldError('name', fields.name);
+          showFieldError('price', fields.price);
+          if (!fields.name && !fields.price) {
+            showFieldError('form', error.message);
+          }
+          return;
+        }
+        if (error.payload && error.payload.error === 'duplicate_name') {
+          showFieldError('name', error.message);
+          return;
+        }
+        showFieldError('form', error.message);
+      })
+      .then(function () {
+        el.editSave.disabled = false;
+      });
+  });
+
+  /* ---------- 删除确认 ---------- */
+
+  function openConfirm(item) {
+    state.deleting = item;
+    el.confirmText.textContent = '';
+    var prefix = document.createTextNode('确认删除「');
+    var strong = document.createElement('strong');
+    strong.textContent = item.name;
+    var suffix = document.createTextNode('」？删除后不能恢复。');
+    el.confirmText.appendChild(prefix);
+    el.confirmText.appendChild(strong);
+    el.confirmText.appendChild(suffix);
+    el.confirmDelete.disabled = false;
+    if (typeof el.confirmDialog.showModal === 'function') {
+      el.confirmDialog.showModal();
+    } else {
+      el.confirmDialog.setAttribute('open', 'open');
+    }
+    el.confirmCancel.focus();
+  }
+
+  function closeConfirm() {
+    state.deleting = null;
+    if (el.confirmDialog.open) {
+      el.confirmDialog.close();
+    } else {
+      el.confirmDialog.removeAttribute('open');
+    }
+  }
+
+  el.confirmCancel.addEventListener('click', closeConfirm);
+
+  el.confirmDelete.addEventListener('click', function () {
+    var item = state.deleting;
+    if (!item) {
+      return;
+    }
+    el.confirmDelete.disabled = true;
+    api('/api/products/' + item.id + '?version=' + encodeURIComponent(item.version), { method: 'DELETE' })
+      .then(function () {
+        closeConfirm();
+        return load().then(function () {
+          setStatus('已删除：' + item.name);
+        });
+      })
+      .catch(function (error) {
+        closeConfirm();
+        setStatus('删除失败：' + error.message, 'error');
+        if (error.status === 409) {
+          load();
+        }
+      })
+      .then(function () {
+        el.confirmDelete.disabled = false;
+      });
+  });
+
+  /* ---------- 启动 ---------- */
+
+  load();
+})();
