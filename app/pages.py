@@ -5,7 +5,7 @@
 
 from __future__ import annotations
 
-from flask import Blueprint, current_app, render_template
+from flask import Blueprint, current_app, redirect, render_template
 
 from . import api
 
@@ -21,6 +21,12 @@ def index():
         unit=UNIT,
         per_page=current_app.config["PER_PAGE_DEFAULT"],
     )
+
+
+@bp.get("/login")
+def login_redirect():
+    """登录已移除：旧的 /login 书签、缓存页或历史记录统一跳回首页。"""
+    return redirect("/", code=302)
 
 
 @bp.get("/health")

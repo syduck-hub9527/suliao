@@ -44,7 +44,13 @@ class SuliaoAppTestCase(unittest.TestCase):
         self.assertEqual(page.status_code, 200)
         self.assertIn("塑胶原料", page.get_data(as_text=True))
         self.assertEqual(self.client.get("/api/products").status_code, 200)
-        self.assertEqual(self.client.get("/login").status_code, 404)
+        # 旧的登录地址不再返回 404，而是跳回首页，避免书签与缓存页打不开
+        stale = self.client.get("/login?next=/")
+        self.assertEqual(stale.status_code, 302)
+        self.assertEqual(stale.headers["Location"], "/")
+        followed = self.client.get("/login?next=/", follow_redirects=True)
+        self.assertEqual(followed.status_code, 200)
+        self.assertIn("塑胶原料", followed.get_data(as_text=True))
 
     # ---------- 初始化数据 ----------
 
