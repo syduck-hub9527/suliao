@@ -33,8 +33,8 @@ def nfkc(text: str | None) -> str:
 
 
 def display_name(name: str | None) -> str:
-    """展示与入库用的品名：NFKC 后压缩连续空白，保留原大小写与连字符。"""
-    return _WHITESPACE.sub(" ", nfkc(name)).strip()
+    """展示与入库用的品名：只压缩首尾与连续空白，保留原大小写、全角括号和连字符。"""
+    return _WHITESPACE.sub(" ", name or "").strip()
 
 
 def name_key(name: str | None) -> str:

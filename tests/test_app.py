@@ -211,6 +211,19 @@ class SuliaoAppTestCase(unittest.TestCase):
             self.assertEqual(response.status_code, 400, payload)
             self.assertIn(field, response.get_json()["fields"], payload)
 
+    def test_fullwidth_parentheses_preserved_and_searchable(self) -> None:
+        created = self.client.post(
+            "/api/products", json={"name": "POM增韧（何川）", "price": "19"}
+        )
+        self.assertEqual(created.status_code, 201)
+        self.assertEqual(created.get_json()["name"], "POM增韧（何川）")
+        self.assertEqual(self.names(self.search(q="POM增韧(何川)")), ["POM增韧（何川）"])
+        self.assertEqual(self.names(self.search(q="何川")), ["POM增韧（何川）"])
+        duplicate = self.client.post(
+            "/api/products", json={"name": "POM增韧(何川)", "price": "20"}
+        )
+        self.assertEqual(duplicate.status_code, 409)
+
     def test_zero_price_allowed(self) -> None:
         response = self.client.post("/api/products", json={"name": "样品料", "price": "0"})
         self.assertEqual(response.status_code, 201)
