@@ -70,6 +70,9 @@ def create_app(overrides: dict | None = None) -> Flask:
         response.headers.setdefault("Referrer-Policy", "same-origin")
         response.headers.setdefault("Content-Security-Policy", CSP)
         response.headers.setdefault("Permissions-Policy", "geolocation=(), microphone=(), camera=()")
+        if response.mimetype == "text/html":
+            # 页面本身绝不缓存，避免浏览器把旧 HTML 和新脚本或反之搭配使用
+            response.headers["Cache-Control"] = "no-store, must-revalidate"
         return response
 
     @app.errorhandler(403)

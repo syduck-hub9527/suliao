@@ -285,6 +285,8 @@ class SuliaoAppTestCase(unittest.TestCase):
         self.assertEqual(response.headers["X-Content-Type-Options"], "nosniff")
         self.assertIn("default-src 'self'", response.headers["Content-Security-Policy"])
         self.assertEqual(response.headers["X-Frame-Options"], "DENY")
+        # 页面不缓存，避免旧 HTML 与新脚本错配
+        self.assertIn("no-store", response.headers["Cache-Control"])
 
 
 if __name__ == "__main__":
