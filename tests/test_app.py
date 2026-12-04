@@ -122,26 +122,14 @@ class SuliaoAppTestCase(unittest.TestCase):
         self.assertEqual(response.get_json()["total"], 0)
         self.assertEqual(response.get_json()["items"], [])
 
-    def test_price_range_is_inclusive(self) -> None:
-        response = self.search(min="48.6", max="48.6")
-        self.assertEqual(self.names(response), ["UV-531"])
-        response = self.search(min="19.50", max="22.00")
-        self.assertEqual(
-            sorted(self.names(response)), sorted(["除味剂", "钛白粉金红石型", "ABS阻燃V0"])
-        )
-
-    def test_price_range_validation(self) -> None:
-        response = self.search(min="30", max="10")
-        self.assertEqual(response.status_code, 400)
-        self.assertIn("min", response.get_json()["fields"])
-
-        response = self.search(min="abc")
-        self.assertEqual(response.status_code, 400)
-        self.assertIn("min", response.get_json()["fields"])
-
-        response = self.search(max="1.005")
-        self.assertEqual(response.status_code, 400)
-        self.assertIn("max", response.get_json()["fields"])
+    def test_price_filter_params_are_ignored(self) -> None:
+        # 价格区间筛选已下线：遗留的 min/max 参数既不报错也不生效
+        base = self.search().get_json()["total"]
+        for params in ({"min": "30", "max": "10"}, {"min": "abc"}, {"max": "1.005"}):
+            response = self.search(**params)
+            self.assertEqual(response.status_code, 200, params)
+            self.assertEqual(response.get_json()["total"], base, params)
+            self.assertNotIn("min", response.get_json()["query"])
 
     def test_sort_price_ascending_and_stable(self) -> None:
         response = self.search(sort="price_asc", per_page=200)

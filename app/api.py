@@ -87,8 +87,6 @@ def _validate_price(raw: object) -> tuple[int | None, str | None]:
 @bp.get("/products")
 def list_products():
     query = request.args.get("q", "")
-    raw_min = request.args.get("min", "")
-    raw_max = request.args.get("max", "")
     sort = (request.args.get("sort") or "relevance").strip()
 
     fields: dict[str, str] = {}
@@ -106,18 +104,6 @@ def list_products():
         fields["per_page"] = str(exc)
         per_page = DEFAULT_PER_PAGE
 
-    min_fen = max_fen = None
-    if str(raw_min).strip():
-        min_fen, error = _validate_price(raw_min)
-        if error:
-            fields["min"] = error
-    if str(raw_max).strip():
-        max_fen, error = _validate_price(raw_max)
-        if error:
-            fields["max"] = error
-    if min_fen is not None and max_fen is not None and min_fen > max_fen:
-        fields["min"] = "最低价不能大于最高价"
-
     if fields:
         return _error(400, "validation_failed", fields=fields)
 
@@ -127,12 +113,6 @@ def list_products():
     for token in query_tokens(query):
         clauses.append("search_text LIKE ? ESCAPE '\\'")
         params.append(f"%{_like(token)}%")
-    if min_fen is not None:
-        clauses.append("price_fen_per_kg >= ?")
-        params.append(min_fen)
-    if max_fen is not None:
-        clauses.append("price_fen_per_kg <= ?")
-        params.append(max_fen)
     where = (" WHERE " + " AND ".join(clauses)) if clauses else ""
 
     total = int(
@@ -158,7 +138,7 @@ def list_products():
         per_page=per_page,
         pages=pages,
         sort=sort,
-        query={"q": query, "min": str(raw_min).strip(), "max": str(raw_max).strip()},
+        query={"q": query},
     )
 
 

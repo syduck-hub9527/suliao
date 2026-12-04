@@ -12,8 +12,6 @@
 
   var el = {
     q: $('q'),
-    min: $('min'),
-    max: $('max'),
     sort: $('sort'),
     clear: $('clear-btn'),
     add: $('add-btn'),
@@ -44,8 +42,6 @@
 
   var state = {
     q: '',
-    min: '',
-    max: '',
     sort: 'relevance',
     page: 1,
     perPage: PER_PAGE,
@@ -116,8 +112,6 @@
   function buildQuery() {
     var params = new URLSearchParams();
     if (state.q) params.set('q', state.q);
-    if (state.min) params.set('min', state.min);
-    if (state.max) params.set('max', state.max);
     params.set('sort', state.sort);
     params.set('page', String(state.page));
     params.set('per_page', String(state.perPage));
@@ -125,7 +119,7 @@
   }
 
   function hasFilter() {
-    return Boolean(state.q || state.min || state.max);
+    return Boolean(state.q);
   }
 
   /* ---------- 列表加载与渲染 ---------- */
@@ -167,7 +161,7 @@
     if (!state.items.length) {
       el.pager.hidden = true;
       if (hasFilter()) {
-        showEmpty('没有匹配的货品，放宽关键词或价格区间试试。', '清除条件', clearFilters);
+        showEmpty('没有匹配的货品，换个关键词试试。', '清除条件', clearFilters);
       } else {
         showEmpty('目录还是空的，先新增一项货品。', '新增货品', function () {
           openEditor(null);
@@ -250,15 +244,11 @@
 
   function syncFilters() {
     state.q = el.q.value.trim();
-    state.min = el.min.value.trim();
-    state.max = el.max.value.trim();
     state.page = 1;
   }
 
   function clearFilters() {
     el.q.value = '';
-    el.min.value = '';
-    el.max.value = '';
     el.sort.value = 'relevance';
     syncFilters();
     state.sort = 'relevance';
@@ -269,24 +259,6 @@
   el.q.addEventListener('input', function () {
     syncFilters();
     scheduleLoad();
-  });
-
-  [el.min, el.max].forEach(function (input) {
-    input.addEventListener('input', function () {
-      syncFilters();
-      scheduleLoad();
-    });
-    input.addEventListener('keydown', function (event) {
-      if (event.key === 'Enter') {
-        event.preventDefault();
-        syncFilters();
-        if (timer) {
-          window.clearTimeout(timer);
-          timer = null;
-        }
-        load();
-      }
-    });
   });
 
   el.sort.addEventListener('change', function () {
