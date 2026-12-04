@@ -7,7 +7,6 @@ import sqlite3
 
 from flask import Blueprint, jsonify, request
 
-from .auth import check_csrf, login_required
 from .db import count_products, get_db, utc_now
 from .money import parse_price_fen, price_text
 from .search import NAME_MAX_LENGTH, display_name, name_key, query_tokens, relevance, search_text
@@ -86,7 +85,6 @@ def _validate_price(raw: object) -> tuple[int | None, str | None]:
 
 
 @bp.get("/products")
-@login_required
 def list_products():
     query = request.args.get("q", "")
     raw_min = request.args.get("min", "")
@@ -165,9 +163,7 @@ def list_products():
 
 
 @bp.post("/products")
-@login_required
 def create_product():
-    check_csrf()
     payload = request.get_json(silent=True) or {}
     name, name_error = _validate_name(payload.get("name"))
     price_fen, price_error = _validate_price(payload.get("price"))
@@ -201,9 +197,7 @@ def create_product():
 
 
 @bp.put("/products/<int:product_id>")
-@login_required
 def update_product(product_id: int):
-    check_csrf()
     conn = get_db()
     row = conn.execute(
         f"SELECT {SELECT_FIELDS} FROM products WHERE id = ?", (product_id,)
@@ -254,9 +248,7 @@ def update_product(product_id: int):
 
 
 @bp.delete("/products/<int:product_id>")
-@login_required
 def delete_product(product_id: int):
-    check_csrf()
     conn = get_db()
     row = conn.execute("SELECT id, name, version FROM products WHERE id = ?", (product_id,)).fetchone()
     if row is None:

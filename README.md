@@ -43,17 +43,19 @@
 
 前端只通过同源 JSON 接口与后端通信，页面刷新与接口调用共用同一套数据口径。金额格式化与单位展示在浏览器侧完成，业务校验以服务端为准。
 
+**本系统为单用户自用，不含登录、会话与权限模型。** 打开页面即可查询和维护，访问控制交由网络层：云安全组限制来源 IP、或反向代理加 `allow`/`deny` 白名单。
+
 ### 0.4 本地运行（开发与验收）
 
 ```bash
 python3 -m venv .venv && . .venv/bin/activate
 pip install -r requirements.txt
 python -m app.seed --source seeds/seed.example.json     # 写入示例数据（20 条）
-SULIAO_ADMIN_PASSWORD='dev-pass' python wsgi.py         # 打开 http://127.0.0.1:8000
-python -m unittest discover -s tests -v                 # 26 项接口与检索测试
+python wsgi.py                                          # 打开 http://127.0.0.1:8000，无需登录
+python -m unittest discover -s tests -v                 # 接口与检索测试
 ```
 
-示例数据包只有 20 条，仅用于联调、演示与测试，价格均为示例值；正式数据包固定 105 条，导入时用 `--expect-count 105` 校验。管理员密码哈希用 `python -m app.passwd` 生成，会话密钥用 `python -m app.passwd --secret` 生成。
+示例数据包只有 20 条，仅用于联调、演示与测试，价格均为示例值；正式数据包固定 105 条，导入时用 `--expect-count 105` 校验。
 
 ## 1. 初始数据从哪里来
 
@@ -119,7 +121,6 @@ python -m unittest discover -s tests -v                 # 26 项接口与检索�
 
 | 页面或状态 | 布局与交互 |
 | --- | --- |
-| 登录 | 密码输入、登录按钮和可读的错误提示；允许密码管理器填充 |
 | 桌面目录 | 顶部搜索框和新增入口；列表左侧显示品名，右侧用等宽数字对齐价格，表头注明“元/公斤” |
 | 手机目录 | 单列排列品名与价格，将操作放到独立位置；长品名换行显示 |
 | 编辑 | 桌面弹窗、窄屏表单；字段有明确标签，保存期间避免重复提交，失败时保留输入 |
@@ -153,15 +154,13 @@ python -m unittest discover -s tests -v                 # 26 项接口与检索�
 
 | 方法 | 路径 | 作用 |
 | --- | --- | --- |
-| `POST` | `/login` | 校验管理员密码并建立会话 |
-| `POST` | `/logout` | 结束会话 |
 | `GET` | `/api/products` | 接收 `q`、`min`、`max`、`sort`、`page`，返回货品、命中总数及分页信息 |
 | `POST` | `/api/products` | 新增品名和进货价，返回货品 ID |
 | `PUT` | `/api/products/{id}` | 按版本更新品名或价格 |
 | `DELETE` | `/api/products/{id}` | 按版本删除指定货品 |
 | `GET` | `/health` | 检查服务和数据库可用性 |
 
-输入错误返回 `400` 并标记对应字段，未登录返回 `401`，无效请求凭据返回 `403`，不存在的货品返回 `404`。重复品名或版本冲突返回 `409`。生产环境仅向已登录用户返回报价，写操作校验会话和防跨站请求令牌。
+输入错误返回 `400` 并标记对应字段，不存在的货品返回 `404`。重复品名或版本冲突返回 `409`。系统不设登录，所有接口直接可访问；如需限制来源，在反向代理层做 IP 白名单。
 
 ## 6. 自有服务器部署方案（不使用容器）
 
@@ -211,11 +210,10 @@ python -m unittest discover -s tests -v                 # 26 项接口与检索�
    sudo -u suliao /opt/suliao/venv/bin/pip install -r /opt/suliao/app/requirements.txt
    ```
 
-3. 写入运行凭据。管理员密码只存哈希，会话密钥随机生成，权限 600，归 `suliao` 用户。
+3. 写入环境文件。系统不需要密码或会话密钥，只需指定数据库路径；权限 600，归 `suliao` 用户。
 
    ```bash
-   sudo -u suliao sh -c 'umask 077; printf "SULIAO_ADMIN_PASSWORD_HASH=%s\nSULIAO_SECRET=%s\nSULIAO_DB=/var/lib/suliao/suliao.sqlite3\n" \
-     "[PASSWORD_HASH]" "$(python3.12 -c "import secrets;print(secrets.token_urlsafe(48))")" > /opt/suliao/app/.env'
+   sudo -u suliao sh -c 'umask 077; printf "SULIAO_DB=/var/lib/suliao/suliao.sqlite3\n" > /opt/suliao/app/.env'
    ```
 
 4. 放置私有初始化数据包并首次建库，确认 105 条入库。
@@ -294,7 +292,7 @@ python -m unittest discover -s tests -v                 # 26 项接口与检索�
    sudo systemctl restart systemd-journald
    ```
 
-8. 核对验收：登录后确认目录 **105 项**；从原表开头、中间、末尾各取一项，分别抽查文本型与数值型报价；手机与桌面各完成一次搜索和取消编辑，再开放给采购人员。
+8. 核对验收：打开首页确认目录 **105 项**；从原表开头、中间、末尾各取一项，分别抽查文本型与数值型报价；手机与桌面各完成一次搜索和取消编辑，再开放给采购人员。
 
 ### 6.4 更新、备份与恢复
 
@@ -323,7 +321,7 @@ python -m unittest discover -s tests -v                 # 26 项接口与检索�
 | 07 | 提交空品名、空报价、负数、超过两位小数及重复品名 | 提示具体错误，数据库保留原有效记录 |
 | 08 | 新增、改名、调价，再取消和确认删除 | 各次保存后均能查到最新结果，取消删除不改变数据 |
 | 09 | 两个会话编辑同一货品 | 后提交的旧版本收到冲突提示，不覆盖先提交的修改 |
-| 10 | 未登录访问报价；退出后再次访问 | 报价受到会话保护，退出后需重新登录 |
+| 10 | 直接访问首页与 API；访问 `/login` | 无需登录即可查询与维护；`/login` 返回 `404` |
 | 11 | 在手机和键盘操作场景完成查询与编辑 | 单位清楚、价格易读、按钮可达、错误信息可见 |
 | 12 | 审查页面入口与 API 路由；从备份恢复测试库 | 无 Excel 导入功能；恢复后能查到备份时的货品及报价 |
 | 13 | 在未安装 Docker 的主机执行完整部署流程 | 无 docker、dockerd、containerd 进程，部署、重启、更新均成功 |

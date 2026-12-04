@@ -2,8 +2,6 @@
 (function () {
   'use strict';
 
-  var meta = document.querySelector('meta[name="csrf-token"]');
-  var CSRF = meta ? meta.getAttribute('content') : '';
   var body = document.body;
   var UNIT = body.dataset.unit || '元/公斤';
   var PER_PAGE = Number(body.dataset.perPage || 50);
@@ -98,9 +96,6 @@
     if (opts.body !== undefined) {
       headers['Content-Type'] = 'application/json';
     }
-    if (opts.method && opts.method !== 'GET') {
-      headers['X-CSRF-Token'] = CSRF;
-    }
     var init = Object.assign({ credentials: 'same-origin' }, opts, { headers: headers });
     return fetch(path, init).then(function (response) {
       var parse = response.status === 204 ? Promise.resolve(null) : response.json().catch(function () {
@@ -109,9 +104,6 @@
       return parse.then(function (payload) {
         if (response.ok) {
           return payload;
-        }
-        if (response.status === 401) {
-          window.location.href = '/login';
         }
         var error = new Error((payload && (payload.message || payload.error)) || '请求失败');
         error.status = response.status;

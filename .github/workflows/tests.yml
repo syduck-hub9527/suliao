@@ -21,7 +21,7 @@ jobs:
         run: python -m unittest discover -s tests -v
       - name: Smoke test health endpoint
         run: |
-          SULIAO_ADMIN_PASSWORD=ci-pass python -m app.seed --source seeds/seed.example.json --db var/ci.sqlite3
-          SULIAO_ADMIN_PASSWORD=ci-pass SULIAO_DB=var/ci.sqlite3 python -m waitress --listen=127.0.0.1:8000 wsgi:app &
+          python -m app.seed --source seeds/seed.example.json --db var/ci.sqlite3
+          SULIAO_DB=var/ci.sqlite3 python -m waitress --listen=127.0.0.1:8000 wsgi:app &
           sleep 3
           curl -fsS http://127.0.0.1:8000/health

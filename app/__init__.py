@@ -1,38 +1,24 @@
-"""应用工厂：配置、蓝图注册与安全响应头。"""
+"""应用工厂：配置、蓝图注册与安全响应头。
+
+单用户自用，不含登录与会话；配置只需要数据库路径。
+"""
 
 from __future__ import annotations
 
 import os
-from datetime import timedelta
 from pathlib import Path
 
 from flask import Flask, jsonify, request
 
-from . import api, auth, db, pages
+from . import api, db, pages
 
 DEFAULT_PER_PAGE = 50
-MAX_UPLOAD_BYTES = 256 * 1024
+MAX_BODY_BYTES = 256 * 1024
 BASE_DIR = Path(__file__).resolve().parent.parent
 CSP = (
     "default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; "
     "form-action 'self'; frame-ancestors 'none'; base-uri 'self'"
 )
-
-
-def _env_flag(name: str, default: bool = False) -> bool:
-    raw = os.environ.get(name)
-    if raw is None:
-        return default
-    return raw.strip().lower() in {"1", "true", "yes", "on"}
-
-
-def _resolve_admin_hash() -> str | None:
-    """只保存哈希；本机调试允许用明文环境变量，启动时立即转成哈希。"""
-    encoded = os.environ.get("SULIAO_ADMIN_PASSWORD_HASH", "").strip()
-    if encoded:
-        return encoded
-    plain = os.environ.get("SULIAO_ADMIN_PASSWORD", "")
-    return auth.hash_password(plain) if plain else None
 
 
 def _default_db_path() -> str:
@@ -51,16 +37,8 @@ def create_app(overrides: dict | None = None) -> Flask:
     )
     app.config.update(
         DB_PATH=_default_db_path(),
-        SECRET_KEY=os.environ.get("SULIAO_SECRET") or "dev-insecure-secret",
-        ADMIN_PASSWORD_HASH=_resolve_admin_hash(),
-        SESSION_COOKIE_HTTPONLY=True,
-        SESSION_COOKIE_SAMESITE="Lax",
-        SESSION_COOKIE_SECURE=_env_flag("SULIAO_SECURE_COOKIE"),
-        PERMANENT_SESSION_LIFETIME=timedelta(hours=12),
         PER_PAGE_DEFAULT=DEFAULT_PER_PAGE,
-        LOGIN_MAX_FAILURES=10,
-        LOGIN_WINDOW_SECONDS=600,
-        MAX_CONTENT_LENGTH=MAX_UPLOAD_BYTES,
+        MAX_CONTENT_LENGTH=MAX_BODY_BYTES,
         SEND_FILE_MAX_AGE_DEFAULT=0,
     )
     if overrides:

@@ -4,7 +4,6 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="light">
-  <meta name="csrf-token" content="{{ csrf_token }}">
   <title>塑胶原料 · 进货价</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
 </head>
@@ -13,10 +12,6 @@
     <h1 class="brand">塑胶原料 <span>进货价</span></h1>
     <div class="topbar-actions">
       <button id="add-btn" class="btn primary" type="button">新增货品</button>
-      <form method="post" action="{{ url_for('pages.logout') }}" class="inline">
-        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-        <button class="btn ghost" type="submit">退出</button>
-      </form>
     </div>
   </header>
 
