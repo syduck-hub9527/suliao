@@ -44,6 +44,7 @@
           <tr>
             <th scope="col">品名</th>
             <th scope="col" class="num">价（元/公斤）</th>
+            <th scope="col" class="time-col">添加时间</th>
             <th scope="col" class="actions-col"><span class="sr-only">操作</span></th>
           </tr>
         </thead>
@@ -76,6 +77,10 @@
         <p class="hint" id="price-error" hidden></p>
       </div>
       <p class="hint error" id="form-error" hidden></p>
+      <dl class="meta" id="edit-meta" hidden>
+        <div><dt>添加时间</dt><dd id="meta-created"></dd></div>
+        <div><dt>最近更新</dt><dd id="meta-updated"></dd></div>
+      </dl>
       <div class="dialog-actions">
         <button id="edit-cancel" class="btn ghost" type="button">取消</button>
         <button id="edit-save" class="btn primary" type="submit">保存</button>

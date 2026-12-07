@@ -21,7 +21,7 @@ ORDER_BY = {
 }
 DEFAULT_PER_PAGE = 50
 MAX_PER_PAGE = 200
-SELECT_FIELDS = "id, name, price_fen_per_kg, search_text, version, updated_at"
+SELECT_FIELDS = "id, name, price_fen_per_kg, search_text, version, created_at, updated_at"
 UNIT = "元/公斤"
 
 
@@ -60,6 +60,7 @@ def _serialize(row: sqlite3.Row) -> dict:
         "price_fen_per_kg": row["price_fen_per_kg"],
         "unit": UNIT,
         "version": row["version"],
+        "created_at": row["created_at"],
         "updated_at": row["updated_at"],
     }
 

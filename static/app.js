@@ -34,6 +34,9 @@
     nameError: $('name-error'),
     priceError: $('price-error'),
     formError: $('form-error'),
+    editMeta: $('edit-meta'),
+    metaCreated: $('meta-created'),
+    metaUpdated: $('meta-updated'),
     confirmDialog: $('confirm-dialog'),
     confirmText: $('confirm-text'),
     confirmCancel: $('confirm-cancel'),
@@ -56,6 +59,29 @@
     minimumFractionDigits: 2,
     maximumFractionDigits: 2
   });
+
+  // 绝对时间，精确到秒：2026-12-04 14:55:47（按设备本地时区）
+  function pad2(value) {
+    return value < 10 ? '0' + value : String(value);
+  }
+
+  function formatDateTime(iso) {
+    if (!iso) {
+      return '';
+    }
+    var date = new Date(iso);
+    if (isNaN(date.getTime())) {
+      return String(iso);
+    }
+    return (
+      date.getFullYear() +
+      '-' + pad2(date.getMonth() + 1) +
+      '-' + pad2(date.getDate()) +
+      ' ' + pad2(date.getHours()) +
+      ':' + pad2(date.getMinutes()) +
+      ':' + pad2(date.getSeconds())
+    );
+  }
 
   var controller = null;
   var timer = null;
@@ -216,6 +242,22 @@
     price.appendChild(unit);
     priceCell.appendChild(price);
 
+    var timeCell = document.createElement('td');
+    timeCell.className = 'time-cell';
+    var created = document.createElement('time');
+    var createdText = formatDateTime(item.created_at);
+    created.dateTime = item.created_at || '';
+    created.textContent = createdText;
+    created.title = '添加于 ' + createdText;
+    timeCell.appendChild(created);
+    var modified = document.createElement('small');
+    modified.className = 'updated-note';
+    if (item.updated_at && item.updated_at !== item.created_at) {
+      modified.textContent = '改 ' + formatDateTime(item.updated_at);
+      modified.title = '最近更新 ' + formatDateTime(item.updated_at);
+      timeCell.appendChild(modified);
+    }
+
     var actions = document.createElement('td');
     actions.className = 'actions';
     var wrap = document.createElement('div');
@@ -243,6 +285,7 @@
 
     tr.appendChild(nameCell);
     tr.appendChild(priceCell);
+    tr.appendChild(timeCell);
     tr.appendChild(actions);
     return tr;
   }
@@ -350,6 +393,18 @@
     el.editTitle.textContent = item ? '编辑货品' : '新增货品';
     el.editName.value = item ? item.name : '';
     el.editPrice.value = item ? String(item.price) : '';
+    // 已有货品才展示时间；新增时隐藏，避免出现一行空白
+    if (item) {
+      el.metaCreated.textContent = formatDateTime(item.created_at);
+      el.metaCreated.setAttribute('datetime', item.created_at || '');
+      el.metaUpdated.textContent = formatDateTime(item.updated_at);
+      el.metaUpdated.setAttribute('datetime', item.updated_at || '');
+      el.editMeta.hidden = false;
+    } else {
+      el.metaCreated.textContent = '';
+      el.metaUpdated.textContent = '';
+      el.editMeta.hidden = true;
+    }
     el.editSave.disabled = false;
     if (typeof el.editDialog.showModal === 'function') {
       el.editDialog.showModal();

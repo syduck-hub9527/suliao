@@ -142,6 +142,24 @@ class SuliaoAppTestCase(unittest.TestCase):
             self.assertEqual(response.get_json()["total"], base, params)
             self.assertNotIn("min", response.get_json()["query"])
 
+    def test_timestamps_are_returned(self) -> None:
+        item = self.search(per_page=1).get_json()["items"][0]
+        for key in ("created_at", "updated_at"):
+            self.assertRegex(item[key], r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\+00:00$")
+
+        created = self.client.post(
+            "/api/products", json={"name": "时间测试料", "price": "5"}
+        ).get_json()
+        self.assertEqual(created["created_at"], created["updated_at"])
+
+        updated = self.client.put(
+            f"/api/products/{created['id']}",
+            json={"price": "6", "version": created["version"]},
+        ).get_json()
+        self.assertEqual(updated["created_at"], created["created_at"])
+        self.assertGreaterEqual(updated["updated_at"], created["updated_at"])
+        self.assertEqual(updated["version"], 2)
+
     def test_sort_price_ascending_and_stable(self) -> None:
         response = self.search(sort="price_asc", per_page=200)
         items = response.get_json()["items"]

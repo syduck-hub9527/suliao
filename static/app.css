@@ -12,6 +12,12 @@
   --danger: #d70015;
   --radius: 14px;
   --shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 8px 24px rgba(0, 0, 0, 0.05);
+
+  /* 强 ease-out：入场与按压反馈都用它；内置 ease 太软 */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --dur-press: 140ms;
+  --dur-ui: 180ms;
 }
 
 *,
@@ -180,11 +186,13 @@ input::placeholder {
   background: #ffffff;
   cursor: pointer;
   white-space: nowrap;
-  transition: background 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+  transition: transform var(--dur-press) var(--ease-out),
+    background-color var(--dur-ui) ease, border-color var(--dur-ui) ease, opacity var(--dur-ui) ease;
 }
 
-.btn:hover {
-  background: #f2f2f5;
+/* 按压即时反馈：手指落下就有回应，不等释放 */
+.btn:active {
+  transform: scale(0.97);
 }
 
 .btn:focus-visible {
@@ -203,17 +211,8 @@ input::placeholder {
   color: #ffffff;
 }
 
-.btn.primary:hover {
-  background: var(--accent-dark);
-  border-color: var(--accent-dark);
-}
-
 .btn.ghost {
   background: transparent;
-}
-
-.btn.ghost:hover {
-  background: rgba(0, 0, 0, 0.05);
 }
 
 .btn.danger {
@@ -222,8 +221,24 @@ input::placeholder {
   color: #ffffff;
 }
 
-.btn.danger:hover {
-  background: #b80012;
+/* hover 只在有精确指针的设备生效，避免触屏"点一下残留高亮" */
+@media (hover: hover) and (pointer: fine) {
+  .btn:hover {
+    background: #f2f2f5;
+  }
+
+  .btn.primary:hover {
+    background: var(--accent-dark);
+    border-color: var(--accent-dark);
+  }
+
+  .btn.ghost:hover {
+    background: rgba(0, 0, 0, 0.05);
+  }
+
+  .btn.danger:hover {
+    background: #b80012;
+  }
 }
 
 .btn.block {
@@ -283,12 +298,40 @@ input::placeholder {
   text-align: right;
 }
 
+/* 时间列：等宽数字，避免秒数变化时抖动 */
+.list th.time-col,
+.list td.time-cell {
+  width: 168px;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+  white-space: nowrap;
+}
+
+.time-cell {
+  font-size: 12.5px;
+  letter-spacing: 0.01em;
+  color: var(--muted);
+}
+
+.time-cell time {
+  display: block;
+}
+
+.time-cell .updated-note {
+  display: block;
+  margin-top: 2px;
+  font-size: 11.5px;
+  color: #9a9aa0;
+}
+
 .list tbody tr:last-child td {
   border-bottom: 0;
 }
 
-.list tbody tr:hover {
-  background: #fafafc;
+@media (hover: hover) and (pointer: fine) {
+  .list tbody tr:hover {
+    background: #fafafc;
+  }
 }
 
 .name-cell {
@@ -357,10 +400,56 @@ input::placeholder {
   border: 1px solid var(--line);
   border-radius: 16px;
   box-shadow: 0 24px 64px rgba(0, 0, 0, 0.18);
+  /* 模态保持居中缩放入场，不学 popover 的 origin 定位 */
+  transition: opacity var(--dur-ui) var(--ease-out), transform var(--dur-ui) var(--ease-out);
+}
+
+@starting-style {
+  .dialog[open] {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+
+  .dialog[open]::backdrop {
+    opacity: 0;
+  }
 }
 
 .dialog::backdrop {
   background: rgba(0, 0, 0, 0.32);
+  transition: opacity var(--dur-ui) var(--ease-out);
+}
+
+/* 编辑弹窗里的只读时间信息 */
+.meta {
+  margin: 2px 0 14px;
+  padding: 10px 12px;
+  background: #f6f6f9;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.meta div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.meta div + div {
+  margin-top: 4px;
+}
+
+.meta dt {
+  margin: 0;
+}
+
+.meta dd {
+  margin: 0;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
 }
 
 .dialog h2 {
@@ -517,6 +606,18 @@ input::placeholder {
     font-weight: 400;
   }
 
+  .list td.time-cell {
+    width: auto;
+    margin-top: 4px;
+    font-size: 12px;
+  }
+
+  .list td.time-cell .updated-note {
+    display: inline;
+    margin-top: 0;
+    margin-left: 8px;
+  }
+
   .list td.actions {
     width: auto;
     margin-top: 8px;
@@ -534,8 +635,18 @@ input::placeholder {
   }
 }
 
+/* 减弱动效：去掉位移与缩放，保留有助理解的透明度过渡 */
 @media (prefers-reduced-motion: reduce) {
-  * {
-    transition: none !important;
+  .dialog,
+  .dialog::backdrop {
+    transition: opacity 120ms ease;
+  }
+
+  .dialog[open] {
+    transform: none;
+  }
+
+  .btn:active {
+    transform: none;
   }
 }
