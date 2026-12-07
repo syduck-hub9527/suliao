@@ -45,7 +45,7 @@
 
   var state = {
     q: '',
-    sort: 'relevance',
+    sort: 'updated',
     page: 1,
     perPage: PER_PAGE,
     pages: 0,
@@ -309,9 +309,9 @@
 
   function clearFilters() {
     el.q.value = '';
-    el.sort.value = 'relevance';
+    el.sort.value = 'updated';
     syncFilters();
-    state.sort = 'relevance';
+    state.sort = 'updated';
     load();
     el.q.focus();
   }

@@ -88,7 +88,7 @@ def _validate_price(raw: object) -> tuple[int | None, str | None]:
 @bp.get("/products")
 def list_products():
     query = request.args.get("q", "")
-    sort = (request.args.get("sort") or "relevance").strip()
+    sort = (request.args.get("sort") or "updated").strip()
 
     fields: dict[str, str] = {}
     if sort not in SORTS:

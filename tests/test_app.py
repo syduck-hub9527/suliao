@@ -160,6 +160,12 @@ class SuliaoAppTestCase(unittest.TestCase):
         self.assertGreaterEqual(updated["updated_at"], created["updated_at"])
         self.assertEqual(updated["version"], 2)
 
+    def test_default_sort_is_recently_updated(self) -> None:
+        data = self.search(per_page=200).get_json()
+        self.assertEqual(data["sort"], "updated")
+        keys = [(item["updated_at"], item["id"]) for item in data["items"]]
+        self.assertEqual(keys, sorted(keys, reverse=True))
+
     def test_sort_price_ascending_and_stable(self) -> None:
         response = self.search(sort="price_asc", per_page=200)
         items = response.get_json()["items"]
