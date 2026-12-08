@@ -298,6 +298,42 @@ class SuliaoAppTestCase(unittest.TestCase):
 
     # ---------- 健康检查与响应头 ----------
 
+    def test_additives_page_and_entry_link(self) -> None:
+        page = self.client.get("/additives")
+        self.assertEqual(page.status_code, 200)
+        body = page.get_data(as_text=True)
+        self.assertIn("塑料助剂", body)
+        self.assertIn("返回货品目录", body)
+        self.assertIn("app.js", body.replace("additives.js", "app.js"))
+
+        index = self.client.get("/").get_data(as_text=True)
+        self.assertIn('href="/additives"', index)
+
+    def test_additives_payload_structure(self) -> None:
+        payload = self.client.get("/additives/data.json").get_json()
+        self.assertEqual(payload["total"], 21)
+        self.assertEqual([c["count"] for c in payload["categories"]], [4, 4, 5, 8])
+        self.assertEqual(len(payload["items"]), 21)
+
+        ids = [item["id"] for item in payload["items"]]
+        self.assertEqual(len(set(ids)), 21)
+        for item in payload["items"]:
+            for field in ("name", "varieties_html", "uses_html", "selection_html", "example_html"):
+                self.assertTrue(item[field], f"{item['id']} 缺少 {field}")
+            self.assertTrue(item["codes"] or item["aliases"], f"{item['id']} 缺少检索词")
+
+        aliases = {alias["term"]: alias["ids"] for alias in payload["aliases"]}
+        self.assertEqual(
+            sorted(aliases["EBS"]), sorted(["lubricant", "mold_release", "dispersant"])
+        )
+        scenes = {scene["term"]: scene["ids"] for scene in payload["scenes"]}
+        self.assertEqual(scenes["袋口打不开"], ["antiblock"])
+        self.assertEqual(len(payload["references"]), 9)
+
+        coupling = [item for item in payload["items"] if item["id"] == "coupling"][0]
+        self.assertIn("DL-411", coupling["varieties_text"])
+        self.assertIn('href="https://hgjz.cip.com.cn', coupling["example_html"])
+
     def test_health(self) -> None:
         response = self.client.get("/health")
         self.assertEqual(response.status_code, 200)

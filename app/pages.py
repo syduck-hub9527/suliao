@@ -5,9 +5,9 @@
 
 from __future__ import annotations
 
-from flask import Blueprint, current_app, redirect, render_template
+from flask import Blueprint, current_app, jsonify, redirect, render_template
 
-from . import api
+from . import additives, api
 
 bp = Blueprint("pages", __name__)
 
@@ -22,6 +22,22 @@ def index():
         per_page=current_app.config["PER_PAGE_DEFAULT"],
         asset_version=current_app.config["ASSET_VERSION"],
     )
+
+
+@bp.get("/additives")
+def additives_page():
+    return render_template(
+        "additives.html",
+        asset_version=current_app.config["ASSET_VERSION"],
+        total=additives.total(),
+    )
+
+
+@bp.get("/additives/data.json")
+def additives_data():
+    response = jsonify(additives.payload())
+    response.headers["Cache-Control"] = "no-store"
+    return response
 
 
 @bp.get("/login")

@@ -25,9 +25,10 @@ CSP = (
 def _asset_version() -> str:
     """静态资源内容指纹：文件一变，引用 URL 就变，浏览器不会拿旧缓存跑新页面。"""
     digest = hashlib.sha256()
-    for name in ("app.css", "app.js"):
-        path = BASE_DIR / "static" / name
-        if path.exists():
+    static_dir = BASE_DIR / "static"
+    for path in sorted(static_dir.glob("*")):
+        if path.is_file():
+            digest.update(path.name.encode())
             digest.update(path.read_bytes())
     return digest.hexdigest()[:8]
 
