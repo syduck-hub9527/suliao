@@ -320,29 +320,6 @@
   white-space: nowrap;
 }
 
-/* 参考资料 */
-
-.refs {
-  margin-top: 18px;
-  padding: 0 4px;
-}
-
-.refs h2 {
-  font-size: 15px;
-  margin: 0 0 8px;
-}
-
-.refs ul {
-  margin: 0;
-  padding-left: 20px;
-  font-size: 14px;
-  line-height: 1.8;
-}
-
-.refs a {
-  color: var(--accent);
-}
-
 /* 自测 */
 
 .quiz-question {

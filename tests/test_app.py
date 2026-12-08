@@ -328,7 +328,7 @@ class SuliaoAppTestCase(unittest.TestCase):
         )
         scenes = {scene["term"]: scene["ids"] for scene in payload["scenes"]}
         self.assertEqual(scenes["袋口打不开"], ["antiblock"])
-        self.assertEqual(len(payload["references"]), 9)
+        self.assertNotIn("references", payload)
 
         coupling = [item for item in payload["items"] if item["id"] == "coupling"][0]
         self.assertIn("DL-411", coupling["varieties_text"])

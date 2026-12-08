@@ -85,7 +85,7 @@ check(
   data.categories.map((c) => c.count).join('/') === '4/4/5/8',
   data.categories.map((c) => c.count).join('/')
 );
-check('参考资料 9 条', (data.references || []).length === 9, String((data.references || []).length));
+check('参考资料功能已移除', !('references' in data), 'payload 仍含 references');
 
 if (failures) {
   console.error(`\n${failures} 项未通过`);

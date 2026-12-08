@@ -29,8 +29,6 @@
     quizBtn: $('quiz-btn'),
     viewToggle: $('view-toggle'),
     tables: $('tables'),
-    refs: $('refs'),
-    refList: $('ref-list'),
     split: document.querySelector('.split'),
     quizDialog: $('quiz-dialog'),
     quizQuestion: $('quiz-question'),
@@ -457,21 +455,6 @@
     window.history.replaceState(null, '', window.location.pathname + (query ? '?' + query : ''));
   }
 
-  function renderReferences() {
-    el.refList.textContent = '';
-    (state.data.references || []).forEach(function (ref) {
-      var li = document.createElement('li');
-      var link = document.createElement('a');
-      link.href = ref.url;
-      link.target = '_blank';
-      link.rel = 'noopener noreferrer';
-      link.textContent = ref.title;
-      li.appendChild(link);
-      el.refList.appendChild(li);
-    });
-    el.refs.hidden = !(state.data.references && state.data.references.length);
-  }
-
   function boot(data) {
     state.data = core.buildIndex(data);
     var params = new URLSearchParams(window.location.search);
@@ -479,7 +462,6 @@
     state.cat = params.get('cat') || 'all';
     el.q.value = state.q;
     renderChips();
-    renderReferences();
     runSearch();
     var openId = params.get('id');
     if (openId && state.data._byId[openId]) {

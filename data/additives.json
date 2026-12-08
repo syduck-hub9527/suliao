@@ -375,43 +375,5 @@
       "selection_text": "先明确与什么材料对磨，再看接触压力、滑动速度和温度。 试验应尽量复现实际对磨件、表面粗糙度及干摩擦或润滑条件，同时比较摩擦系数和磨损率。",
       "example_text": "聚甲醛（POM）轴套与钢轴干摩擦，运行一段时间后间隙变大。 用原POM和含PTFE微粉的候选配方制作同尺寸轴套，在相同钢轴粗糙度、载荷、转速和温度下试验。记录摩擦系数、轴套磨损及钢轴磨痕，按规定运行时间后的尺寸间隙判断寿命。仅启动时手感较滑，不能说明长期磨损更小。"
     }
-  ],
-  "references": [
-    {
-      "title": "Blachford 的 EBS 产品资料",
-      "url": "https://dar-techinc.com/wp-content/uploads/2021/02/Blachford-EBS-Calford-WP-WB-09-2019.pdf"
-    },
-    {
-      "title": "Völpker 的塑料用蒙旦蜡资料",
-      "url": "https://voelpker.com/fileadmin/user_upload/broschueren/voelpker_broschuere_montanwaxes_plastics_EN_2020_web.pdf"
-    },
-    {
-      "title": "BASF 塑料助剂基础资料",
-      "url": "https://plastics-rubber.basf.com/global/en/plastic_additives/about-plastic-additives/plastic-additives-basics"
-    },
-    {
-      "title": "中国专利 CN1255486C",
-      "url": "https://patents.google.com/patent/CN1255486C/zh"
-    },
-    {
-      "title": "SpecialChem 的 PP 成核剂与增透剂选型资料",
-      "url": "https://www.specialchem.com/polymer-additives/guide/nucleating-agents-selection-for-polypropylene"
-    },
-    {
-      "title": "爽滑剂资料",
-      "url": "https://www.ampacet.com/faqs/slips/"
-    },
-    {
-      "title": "无机开口剂比较",
-      "url": "https://www.ampacet.com/wp-content/uploads/Comparative-Advantages-AntiBlock-122921.pdf"
-    },
-    {
-      "title": "防雾剂资料",
-      "url": "https://www.ampacet.com/wp-content/uploads/FINAL-2017-Antifogs_2.pdf"
-    },
-    {
-      "title": "UL Prospector 的电子电气制品材料资料",
-      "url": "https://ulprospector.ul.com/wp-content/uploads/2024/06/Speeding-Up-UL-Compliance-for-E_E-Products-Avient-Webinar-Slides.pdf"
-    }
   ]
 }

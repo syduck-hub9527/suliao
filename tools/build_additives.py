@@ -5,7 +5,8 @@
 约定（见《塑料助剂查询页面开发说明》第 6 节）：
 - 按二级标题识别大类，按表头名提取五列，不靠简单竖线拆分（支持转义 \\|）；
 - 保留加粗、链接与上下标字符，链接地址原样输出；
-- 表外说明（润滑与脱模的关系、UVA 与 HALS 的说明）与参考资料单独保留；
+- 表外说明（润滑与脱模的关系、UVA 与 HALS 的说明）单独保留；
+- 文末「参考资料」段落不进入数据，页面不展示外部链接；
 - 缺字段、表头不符、条目数量异常时直接报错，并指出大类与行号。
 """
 
@@ -100,7 +101,6 @@ def parse(md_text: str) -> dict:
     lines = md_text.splitlines()
     categories: list[dict] = []
     items: list[dict] = []
-    references: list[dict] = []
     current: dict | None = None
     index = 0
     in_references = False
@@ -126,8 +126,6 @@ def parse(md_text: str) -> dict:
             continue
 
         if in_references:
-            for match in re.finditer(r"\[([^\]]+)\]\((https?://[^)\s]+)\)", line):
-                references.append({"title": match.group(1), "url": match.group(2)})
             index += 1
             continue
 
@@ -192,7 +190,6 @@ def parse(md_text: str) -> dict:
         "source": "data/additives.md",
         "categories": categories,
         "items": items,
-        "references": references,
     }
 
 
@@ -202,7 +199,7 @@ def main() -> int:
     data = parse(source.read_text(encoding="utf-8"))
     target.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     counts = ", ".join(f"{c['name']}={len(c['item_ids'])}" for c in data["categories"])
-    print(f"已生成 {target}：{len(data['items'])} 项（{counts}），参考资料 {len(data['references'])} 条")
+    print(f"已生成 {target}：{len(data['items'])} 项（{counts}）")
     return 0
 
 

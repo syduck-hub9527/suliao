@@ -201,7 +201,6 @@ def payload() -> dict:
         "aliases": ALIASES,
         "scenes": SCENES,
         "quizzes": QUIZZES,
-        "references": raw.get("references", []),
     }
 
 
