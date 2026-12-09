@@ -19,10 +19,11 @@ CODES: dict[str, list[str]] = {
     "lubricant": [
         "EBS", "硬脂酸", "硬脂酸钙", "硬脂酸锌", "PE蜡", "OPE蜡", "FT蜡", "石蜡",
         "GMS", "单硬脂酸甘油酯", "蒙旦酯蜡", "聚乙烯蜡", "氧化聚乙烯蜡", "费托蜡",
+        "硅酮母粒", "硅酮粉", "聚硅氧烷",
     ],
     "mold_release": [
         "PETS", "季戊四醇四硬脂酸酯", "EBS", "硬脂酸锌", "蒙旦酯蜡", "硅油", "PDMS",
-        "内脱模剂", "外脱模剂",
+        "内脱模剂", "外脱模剂", "硅酮母粒", "硅酮粉",
     ],
     "dispersant": [
         "PE蜡", "PP蜡", "OPE蜡", "EBS", "蒙旦酯蜡", "色母分散蜡", "颜料润湿分散剂",
@@ -90,6 +91,8 @@ ALIASES: list[dict] = [
     {"term": "滑石粉", "ids": ["nucleating", "antiblock"], "note": "可作成核剂，也可作无机开口剂"},
     {"term": "微球", "ids": ["foaming", "antiblock"], "note": "热膨胀微球用于发泡；PMMA 微球用于开口"},
     {"term": "GMS", "ids": ["lubricant", "antifog", "antistatic"], "note": "单硬脂酸甘油酯，多用途"},
+    {"term": "硅酮母粒", "ids": ["lubricant", "mold_release"], "note": "可兼作润滑剂与内脱模剂，载体须与基材相容"},
+    {"term": "硅酮粉", "ids": ["lubricant", "mold_release"], "note": "可兼作润滑剂与内脱模剂，无载体"},
 ]
 
 # 现场问题 → 助剂。只用于召回与解释，答案依据仍来自原文案例
@@ -137,6 +140,8 @@ SCENES: list[dict] = [
     {"term": "偏黄", "ids": ["oba"], "note": "荧光增白剂针对的是视觉黄感"},
     {"term": "磨损", "ids": ["wear"], "note": "看摩擦系数与磨损率"},
     {"term": "间隙变大", "ids": ["wear"], "note": "长期磨损，看尺寸变化"},
+    {"term": "粘模", "ids": ["mold_release", "lubricant"], "note": "脱模剂或润滑剂都可能相关，先看是外润滑不足还是脱模阻力大"},
+    {"term": "表面爽滑", "ids": ["lubricant"], "note": "硅酮类可提高制品表面爽滑性"},
 ]
 
 # 自测：现象 → 助剂名 → 原文依据

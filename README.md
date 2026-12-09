@@ -340,7 +340,7 @@ python -m unittest discover -s tests -v                 # 接口与检索测试
 
 主页面右上角的「**助剂速查**」按钮进入独立的助剂知识页；页面左上角的「**← 返回货品目录**」回到进货价列表，窄屏阅读详情时另有「← 返回列表」，返回后保留搜索词、分类与滚动位置。
 
-内容源为 `data/additives.md`（4 大类 21 项，五列原文），由 `tools/build_additives.py` 解析成 `data/additives.json`。页面运行时通过 `/additives/data.json` 一次性取回数据，在浏览器内存中检索，**搜索词不出本机**。
+内容源为 `data/additives.md`（4 大类 21 项，五列原文），由 `tools/build_additives.py` 解析成 `data/additives.json`。页面运行时通过 `/additives/data.json` 一次性取回数据，在浏览器内存中检索，**搜索词不出本机**。2026-12-09 增补：润滑剂与脱模剂补充「硅酮母粒 / 硅酮粉」，并新增载体相容性的表外说明。
 
 | 能力 | 实现 |
 |---|---|

@@ -78,6 +78,19 @@ check('加工成型类内搜 UVA 无结果', inCategory.results.length === 0);
 const allCategory = search('UVA', 'all');
 check('切回全部后能定位紫外线吸收剂', allCategory.ids[0] === 'uva', allCategory.ids.slice(0, 2).join(','));
 
+console.log('S10 硅酮母粒/硅酮粉');
+const silicone = search('硅酮母粒');
+check(
+  '"硅酮母粒" 同时命中润滑剂与脱模剂',
+  silicone.ids.slice(0, 2).join(',') === 'lubricant,mold_release',
+  silicone.ids.slice(0, 3).join(',')
+);
+check(
+  '"硅酮粉" 同样命中两项',
+  search('硅酮粉').ids.slice(0, 2).join(',') === 'lubricant,mold_release',
+  search('硅酮粉').ids.slice(0, 3).join(',')
+);
+
 console.log('R01 结构');
 check('条目数 21', data.items.length === 21, String(data.items.length));
 check(
