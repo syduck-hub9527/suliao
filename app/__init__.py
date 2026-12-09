@@ -17,8 +17,8 @@ DEFAULT_PER_PAGE = 50
 MAX_BODY_BYTES = 256 * 1024
 BASE_DIR = Path(__file__).resolve().parent.parent
 CSP = (
-    "default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; "
-    "form-action 'self'; frame-ancestors 'none'; base-uri 'self'"
+    "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; "
+    "script-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'self'"
 )
 
 

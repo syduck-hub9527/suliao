@@ -38,8 +38,8 @@
 | 标记 | **HTML5**，由 Jinja2 在服务端渲染首屏 |
 | 样式 | **CSS3** 原生手写，单文件 `app.css`，不使用 Tailwind、Sass、PostCSS 等编译链 |
 | 脚本 | **JavaScript（ES2020）原生浏览器 API**：`fetch`、`URLSearchParams`、`Intl.NumberFormat`、`AbortController` |
-| 框架 | 无。不使用 React、Vue、Svelte，因此不装 Node.js、不装 npm、无打包器、无 `node_modules` |
-| 资源 | 无外部字体、无 CDN、无第三方脚本；首屏静态资源合计目标 < 100 KB |
+| 框架 | 主页面无框架（原生 JS）。仅有「助剂速查」入口按钮使用 **Vue 3 + Element Plus**，由 Vite 单独构建成 `static/vendor/additives-entry.{js,css}`，产物随仓库自托管，运行时不依赖 Node |
+| 资源 | 无外部字体、无 CDN 请求；入口按钮产物 207 KB（gzip 76 KB）+ 30 KB CSS，其余页面资源 < 25 KB |
 
 前端只通过同源 JSON 接口与后端通信，页面刷新与接口调用共用同一套数据口径。金额格式化与单位展示在浏览器侧完成，业务校验以服务端为准。
 
@@ -331,7 +331,7 @@ python -m unittest discover -s tests -v                 # 接口与检索测试
 | 13 | 在未安装 Docker 的主机执行完整部署流程 | 无 docker、dockerd、containerd 进程，部署、重启、更新均成功 |
 | 14 | 空闲 1 小时后查看资源占用 | `suliao` 进程 RSS < 200 MiB，无持续增长；磁盘增量 < 1 GiB |
 | 15 | 执行 `systemctl kill -s KILL suliao` | 10 秒内自动拉起，`/health` 恢复 ok，数据无丢失 |
-| 16 | 查看前端资源与第三方请求 | 静态资源合计 < 100 KB，无 CDN、无外部字体、无第三方脚本请求 |
+| 16 | 查看前端资源与第三方请求 | 全部静态资源来自本站（无 CDN、无外部字体）；入口按钮 237 KB、其余 < 25 KB；`gzip` 后首屏约 85 KB |
 | 17 | 新增一项货品后查看列表与编辑弹窗 | 列表“添加时间”显示 `YYYY-MM-DD HH:mm:ss` 且精确到秒；编辑改价后“最近更新”随之变化、创建时间不变 |
 
 首版交付的判定点是：首次部署得到原表的 105 项报价，采购人员能快速查准价格，日常维护的结果经重启和备份恢复仍可核对，且整套服务在 2 核 2 GiB 主机上常驻内存低于 200 MiB。
@@ -339,6 +339,14 @@ python -m unittest discover -s tests -v                 # 接口与检索测试
 ## 8. 塑料助剂速查（附加页面）
 
 主页面右上角的「**助剂速查**」按钮进入独立的助剂知识页；页面左上角的「**← 返回货品目录**」回到进货价列表，窄屏阅读详情时另有「← 返回列表」，返回后保留搜索词、分类与滚动位置。
+
+入口按钮由 **Vue 3 + Element Plus** 渲染（`el-button` + `el-tooltip`，圆角主色、悬停提示「按牌号、别名或现场问题检索 21 项助剂」）。构建链只服务于这个按钮，源码在 `frontend/`，产物提交到 `static/vendor/`，服务器上没有 Node 也能跑：
+
+```bash
+cd frontend && npm ci && npm run build   # 产物写入 ../static/vendor/
+```
+
+组件与样式用 Element Plus 的深度路径显式引入（`element-plus/es/components/button`、`tooltip`），避免桶文件：自动导入写法 1.07 MB，深度导入后 207 KB（gzip 76 KB）。页面里保留一个纯 `<a href="/additives">` 作为无 JS 降级，Vue 挂载后替换它。Element Plus 的浮层会写内联样式，因此 `style-src` 放开到 `'self' 'unsafe-inline'`，脚本仍限定 `'self'`。
 
 内容源为 `data/additives.md`（4 大类 21 项，五列原文），由 `tools/build_additives.py` 解析成 `data/additives.json`。页面运行时通过 `/additives/data.json` 一次性取回数据，在浏览器内存中检索，**搜索词不出本机**。
 

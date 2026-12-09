@@ -14,6 +14,10 @@ venv/
 .coverage
 htmlcov/
 
+# 前端构建
+frontend/node_modules/
+frontend/dist/
+
 # 编辑器与系统
 .idea/
 .vscode/

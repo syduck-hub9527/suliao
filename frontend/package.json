@@ -1,0 +1,20 @@
+{
+  "name": "suliao-frontend",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "只构建「助剂速查」入口按钮：Vue 3 + Element Plus，产物自托管到 static/vendor",
+  "scripts": {
+    "build": "vite build"
+  },
+  "dependencies": {
+    "@element-plus/icons-vue": "^2.3.1",
+    "element-plus": "^2.9.1",
+    "vue": "^3.5.13"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^5.2.1",
+    "unplugin-vue-components": "^0.27.5",
+    "vite": "^5.4.11"
+  }
+}
