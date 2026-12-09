@@ -90,61 +90,6 @@ body {
   gap: 8px;
 }
 
-/* Element Plus「助剂速查」入口：沿用本页配色、尺寸与按压反馈 */
-.entry-mount {
-  display: inline-flex;
-}
-
-#additives-entry .entry-button {
-  --el-button-text-color: #ffffff;
-  --el-button-bg-color: var(--accent);
-  --el-button-border-color: var(--accent);
-  --el-button-hover-text-color: #ffffff;
-  --el-button-hover-bg-color: var(--accent-dark);
-  --el-button-hover-border-color: var(--accent-dark);
-  --el-button-active-text-color: #ffffff;
-  --el-button-active-bg-color: var(--accent-dark);
-  --el-button-active-border-color: var(--accent-dark);
-  height: 40px;
-  padding: 0 16px;
-  border-radius: 10px;
-  font-size: 15px;
-  letter-spacing: 0;
-  box-shadow: 0 1px 2px rgba(0, 113, 227, 0.24);
-  transition: transform var(--dur-press) var(--ease-out),
-    background-color var(--dur-ui) ease, border-color var(--dur-ui) ease;
-}
-
-#additives-entry .entry-button:active {
-  transform: scale(0.97);
-}
-
-#additives-entry .entry-button:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-
-#additives-entry .entry-icon {
-  width: 15px;
-  height: 15px;
-  margin-right: 6px;
-  fill: currentColor;
-}
-
-/* 触屏不给残留 hover 高亮 */
-@media (hover: none) {
-  #additives-entry .entry-button:hover {
-    background-color: var(--el-button-bg-color);
-    border-color: var(--el-button-border-color);
-  }
-}
-
-@media (max-width: 420px) {
-  #additives-entry .entry-button {
-    padding: 0 12px;
-  }
-}
-
 .inline {
   display: inline;
   margin: 0;

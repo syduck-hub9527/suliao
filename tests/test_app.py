@@ -308,10 +308,6 @@ class SuliaoAppTestCase(unittest.TestCase):
 
         index = self.client.get("/").get_data(as_text=True)
         self.assertIn('href="/additives"', index)
-        # Element Plus 入口按钮：降级链接 + 自托管产物
-        self.assertIn('id="additives-entry"', index)
-        self.assertIn("vendor/additives-entry.js", index)
-        self.assertIn("vendor/additives-entry.css", index)
 
     def test_additives_payload_structure(self) -> None:
         payload = self.client.get("/additives/data.json").get_json()
