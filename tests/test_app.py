@@ -38,6 +38,12 @@ class SuliaoAppTestCase(unittest.TestCase):
     def names(self, response) -> list[str]:
         return [item["name"] for item in response.get_json()["items"]]
 
+    def post_product(self, payload: dict):
+        """辅助：默认关联第一张商家卡片，满足「新增货品必须指定商家」。"""
+        body = dict(payload)
+        body.setdefault("merchant_id", 1)
+        return self.client.post("/api/products", json=body)
+
     # ---------- 无登录访问 ----------
 
     def test_no_login_required(self) -> None:
@@ -150,8 +156,7 @@ class SuliaoAppTestCase(unittest.TestCase):
         for key in ("created_at", "updated_at"):
             self.assertRegex(item[key], r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\+00:00$")
 
-        created = self.client.post(
-            "/api/products", json={"name": "时间测试料", "price": "5"}
+        created = self.post_product({"name": "时间测试料", "price": "5"}
         ).get_json()
         self.assertEqual(created["created_at"], created["updated_at"])
 
@@ -196,7 +201,7 @@ class SuliaoAppTestCase(unittest.TestCase):
     # ---------- 维护 ----------
 
     def test_create_update_delete_cycle(self) -> None:
-        created = self.client.post("/api/products", json={"name": "PC 阻燃 V0", "price": "25.5"})
+        created = self.post_product({"name": "PC 阻燃 V0", "price": "25.5"})
         self.assertEqual(created.status_code, 201)
         item = created.get_json()
         self.assertEqual(item["name"], "PC 阻燃 V0")
@@ -224,7 +229,7 @@ class SuliaoAppTestCase(unittest.TestCase):
         self.assertEqual(self.search(q="高流动").get_json()["total"], 0)
 
     def test_duplicate_name_returns_409(self) -> None:
-        response = self.client.post("/api/products", json={"name": "UV 531", "price": "50"})
+        response = self.post_product({"name": "UV 531", "price": "50"})
         self.assertEqual(response.status_code, 409)
         self.assertEqual(response.get_json()["error"], "duplicate_name")
         self.assertIn("UV-531", response.get_json()["message"])
@@ -239,20 +244,18 @@ class SuliaoAppTestCase(unittest.TestCase):
             ({"name": "测试料", "price": "abc"}, "price"),
         ]
         for payload, field in cases:
-            response = self.client.post("/api/products", json=payload)
+            response = self.post_product(payload)
             self.assertEqual(response.status_code, 400, payload)
             self.assertIn(field, response.get_json()["fields"], payload)
 
     def test_fullwidth_parentheses_preserved_and_searchable(self) -> None:
-        created = self.client.post(
-            "/api/products", json={"name": "POM增韧（何川）", "price": "19"}
+        created = self.post_product({"name": "POM增韧（何川）", "price": "19"}
         )
         self.assertEqual(created.status_code, 201)
         self.assertEqual(created.get_json()["name"], "POM增韧（何川）")
         self.assertEqual(self.names(self.search(q="POM增韧(何川)")), ["POM增韧（何川）"])
         self.assertEqual(self.names(self.search(q="何川")), ["POM增韧（何川）"])
-        duplicate = self.client.post(
-            "/api/products", json={"name": "POM增韧(何川)", "price": "20"}
+        duplicate = self.post_product({"name": "POM增韧(何川)", "price": "20"}
         )
         self.assertEqual(duplicate.status_code, 409)
 
@@ -267,26 +270,23 @@ class SuliaoAppTestCase(unittest.TestCase):
             ("1.234,56", "1234.56"),
         ]
         for index, (raw, expected) in enumerate(cases):
-            response = self.client.post(
-                "/api/products", json={"name": f"逗号测试{index}", "price": raw}
+            response = self.post_product({"name": f"逗号测试{index}", "price": raw}
             )
             self.assertEqual(response.status_code, 201, raw)
             self.assertEqual(response.get_json()["price"], expected, raw)
 
-        bad = self.client.post(
-            "/api/products", json={"name": "逗号精度测试", "price": "1,2345"}
+        bad = self.post_product({"name": "逗号精度测试", "price": "1,2345"}
         )
         self.assertEqual(bad.status_code, 400)
         self.assertIn("price", bad.get_json()["fields"])
 
     def test_zero_price_allowed(self) -> None:
-        response = self.client.post("/api/products", json={"name": "样品料", "price": "0"})
+        response = self.post_product({"name": "样品料", "price": "0"})
         self.assertEqual(response.status_code, 201)
         self.assertEqual(response.get_json()["price"], "0.00")
 
     def test_version_conflict(self) -> None:
-        created = self.client.post(
-            "/api/products", json={"name": "PA66 增强", "price": "30"}
+        created = self.post_product({"name": "PA66 增强", "price": "30"}
         ).get_json()
         first = self.client.put(
             f"/api/products/{created['id']}",
@@ -368,9 +368,8 @@ class SuliaoAppTestCase(unittest.TestCase):
         merchants = self.client.get("/api/merchants").get_json()["items"]
         first, second = merchants[0], merchants[1]
 
-        created = self.client.post(
-            "/api/products",
-            json={"name": "关联测试料", "price": "3.20", "merchant_id": first["id"]},
+        created = self.post_product(
+            {"name": "关联测试料", "price": "3.20", "merchant_id": first["id"]}
         )
         self.assertEqual(created.status_code, 201)
         item = created.get_json()
@@ -387,22 +386,20 @@ class SuliaoAppTestCase(unittest.TestCase):
         self.assertEqual(changed.status_code, 200)
         self.assertEqual(changed.get_json()["merchant_name"], second["name"])
 
-        cleared = self.client.put(
+        # 商家必填：不允许改成「未指定」
+        blocked = self.client.put(
             f"/api/products/{item['id']}", json={"version": 2, "merchant_id": None}
         )
-        self.assertEqual(cleared.status_code, 200)
-        self.assertIsNone(cleared.get_json()["merchant_id"])
-        self.assertIsNone(cleared.get_json()["merchant_name"])
+        self.assertEqual(blocked.status_code, 400)
+        self.assertEqual(blocked.get_json()["fields"]["merchant_id"], "请选择商家")
 
-        invalid = self.client.post(
-            "/api/products", json={"name": "无效商家料", "price": "1", "merchant_id": 9999}
-        )
+        invalid = self.post_product({"name": "无效商家料", "price": "1", "merchant_id": 9999})
         self.assertEqual(invalid.status_code, 400)
         self.assertIn("merchant_id", invalid.get_json()["fields"])
 
-        plain = self.client.post("/api/products", json={"name": "无商家料", "price": "2"})
-        self.assertEqual(plain.status_code, 201)
-        self.assertIsNone(plain.get_json()["merchant_id"])
+        missing = self.client.post("/api/products", json={"name": "无商家料", "price": "2"})
+        self.assertEqual(missing.status_code, 400)
+        self.assertEqual(missing.get_json()["fields"]["merchant_id"], "请选择商家")
 
     def test_merchant_layout_order(self) -> None:
         html = self.client.get("/").get_data(as_text=True)
@@ -447,3 +444,4 @@ class SuliaoAppTestCase(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+

@@ -500,6 +500,13 @@
     var merchantId = merchantValue ? Number(merchantValue) : null;
     var payload = {};
 
+    // 新增必须指定商家；后端同样校验
+    if (!editing && !merchantValue) {
+      showFieldError('merchant_id', '请选择商家');
+      el.merchantSelect.focus();
+      return;
+    }
+
     if (editing) {
       payload.version = editing.version;
       if (name !== editing.name) {

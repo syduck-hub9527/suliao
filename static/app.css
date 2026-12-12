@@ -131,6 +131,11 @@ body {
   color: var(--muted);
 }
 
+.field label .required {
+  color: var(--danger);
+  margin-left: 2px;
+}
+
 .field-grow {
   flex: 1 1 320px;
 }

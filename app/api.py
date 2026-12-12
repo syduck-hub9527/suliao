@@ -76,10 +76,12 @@ def _merchant_names(conn: sqlite3.Connection) -> dict[int, str]:
 
 
 def _validate_merchant(
-    conn: sqlite3.Connection, raw: object
+    conn: sqlite3.Connection, raw: object, *, required: bool = False
 ) -> tuple[int | None, str | None]:
-    """商家可空；给了就必须是已存在的卡片。"""
+    """商家可空；新增时必填，给了就必须是已存在的卡片。"""
     if raw is None or (isinstance(raw, str) and not raw.strip()):
+        if required:
+            return None, "请选择商家"
         return None, None
     try:
         merchant_id = int(str(raw).strip())
@@ -174,7 +176,9 @@ def create_product():
     conn = get_db()
     name, name_error = _validate_name(payload.get("name"))
     price_fen, price_error = _validate_price(payload.get("price"))
-    merchant_id, merchant_error = _validate_merchant(conn, payload.get("merchant_id"))
+    merchant_id, merchant_error = _validate_merchant(
+        conn, payload.get("merchant_id"), required=True
+    )
     fields = {}
     if name_error:
         fields["name"] = name_error
@@ -236,7 +240,7 @@ def update_product(product_id: int):
         if error:
             fields["price"] = error
     if "merchant_id" in payload:
-        merchant_id, error = _validate_merchant(conn, payload.get("merchant_id"))
+        merchant_id, error = _validate_merchant(conn, payload.get("merchant_id"), required=True)
         if error:
             fields["merchant_id"] = error
     if not ({"name", "price", "merchant_id"} & set(payload)):
