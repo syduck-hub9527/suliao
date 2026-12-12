@@ -6,6 +6,7 @@
 
   var el = {
     grid: $('merchant-grid'),
+    toggle: $('merchants-toggle'),
     status: $('merchant-status'),
     add: $('merchant-add'),
     dialog: $('merchant-dialog'),
@@ -27,6 +28,40 @@
 
   var state = { items: [], editing: null, deleting: null };
   var loadedOnce = false;
+  var COLLAPSE_KEY = 'suliao.merchants.collapsed';
+
+  /* ---------- 折叠 / 展开 ---------- */
+
+  function setCollapsed(collapsed, persist) {
+    if (!el.toggle || !el.grid) {
+      return;
+    }
+    el.toggle.setAttribute('aria-expanded', String(!collapsed));
+    el.grid.hidden = collapsed;
+    if (persist) {
+      try {
+        localStorage.setItem(COLLAPSE_KEY, collapsed ? '1' : '0');
+      } catch (error) {
+        /* 隐私模式下 localStorage 不可用，忽略即可 */
+      }
+    }
+  }
+
+  function readCollapsed() {
+    try {
+      return localStorage.getItem(COLLAPSE_KEY) === '1';
+    } catch (error) {
+      return false;
+    }
+  }
+
+  if (el.toggle) {
+    el.toggle.addEventListener('click', function () {
+      var expanded = el.toggle.getAttribute('aria-expanded') === 'true';
+      setCollapsed(expanded, true);
+    });
+    setCollapsed(readCollapsed(), false);
+  }
 
   function setStatus(text, isError) {
     el.status.textContent = text || '';
@@ -148,6 +183,8 @@
   }
 
   el.add.addEventListener('click', function () {
+    // 折叠状态下新增商家时先展开，保存后能直接看到新卡片
+    setCollapsed(false, true);
     showDialog('新增商家', null);
   });
 

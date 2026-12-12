@@ -414,6 +414,10 @@ class SuliaoAppTestCase(unittest.TestCase):
         self.assertIn('id="merchant-grid"', html)
         self.assertIn("新增商家", html)
         self.assertIn("merchants.js", html)
+        # 标题旁的折叠开关
+        self.assertIn('id="merchants-toggle"', html)
+        self.assertIn('aria-expanded="true"', html)
+        self.assertIn('aria-controls="merchant-grid"', html)
         # 新增/编辑货品的商家下拉
         self.assertIn('id="edit-merchant"', html)
         self.assertIn("未指定商家", html)

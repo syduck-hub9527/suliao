@@ -37,7 +37,16 @@
 
     <section class="merchants" aria-labelledby="merchants-title">
       <div class="section-head">
-        <h2 id="merchants-title">商家</h2>
+        <h2 id="merchants-title">
+          <button id="merchants-toggle" class="section-toggle" type="button"
+                  aria-expanded="true" aria-controls="merchant-grid">
+            商家
+            <svg class="chevron" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+              <path d="M3.5 6l4.5 4.5L12.5 6" fill="none" stroke="currentColor"
+                    stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+        </h2>
         <button id="merchant-add" class="btn ghost" type="button">新增商家</button>
       </div>
       <ul class="merchant-grid" id="merchant-grid"></ul>
