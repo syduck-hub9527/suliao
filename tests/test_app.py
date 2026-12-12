@@ -404,6 +404,14 @@ class SuliaoAppTestCase(unittest.TestCase):
         self.assertEqual(plain.status_code, 201)
         self.assertIsNone(plain.get_json()["merchant_id"])
 
+    def test_merchant_layout_order(self) -> None:
+        html = self.client.get("/").get_data(as_text=True)
+        # 商家区在搜索框之后、货品列表之前
+        self.assertLess(html.index('class="panel search"'), html.index('id="merchant-grid"'))
+        self.assertLess(html.index('id="merchant-grid"'), html.index('id="list"'))
+        # 弹窗里商家下拉在进货价之后
+        self.assertLess(html.index('id="edit-price"'), html.index('id="edit-merchant"'))
+
     def test_index_has_merchant_cards(self) -> None:
         html = self.client.get("/").get_data(as_text=True)
         self.assertIn('id="merchant-grid"', html)

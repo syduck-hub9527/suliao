@@ -1,7 +1,8 @@
 /* 商家卡片：每张卡片一个商家，点击卡片改名 */
 
 .merchants {
-  margin: 6px 0 14px;
+  margin: 0 0 12px;
+  padding: 4px 0 0;
 }
 
 .section-head {

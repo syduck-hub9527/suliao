@@ -17,15 +17,6 @@
   </header>
 
   <main class="shell">
-    <section class="merchants" aria-labelledby="merchants-title">
-      <div class="section-head">
-        <h2 id="merchants-title">商家</h2>
-        <button id="merchant-add" class="btn ghost" type="button">新增商家</button>
-      </div>
-      <ul class="merchant-grid" id="merchant-grid"></ul>
-      <p class="status" id="merchant-status" role="status" aria-live="polite"></p>
-    </section>
-
     <section class="panel search" aria-label="搜索与排序">
       <div class="field field-grow">
         <label for="q">关键词</label>
@@ -42,6 +33,15 @@
         </select>
       </div>
       <button id="clear-btn" class="btn ghost clear" type="button">清除条件</button>
+    </section>
+
+    <section class="merchants" aria-labelledby="merchants-title">
+      <div class="section-head">
+        <h2 id="merchants-title">商家</h2>
+        <button id="merchant-add" class="btn ghost" type="button">新增商家</button>
+      </div>
+      <ul class="merchant-grid" id="merchant-grid"></ul>
+      <p class="status" id="merchant-status" role="status" aria-live="polite"></p>
     </section>
 
     <p class="status" id="status" role="status" aria-live="polite"></p>
@@ -82,16 +82,16 @@
         <p class="hint" id="name-error" hidden></p>
       </div>
       <div class="field">
+        <label for="edit-price">进货价（元/公斤）</label>
+        <input id="edit-price" name="price" type="text" inputmode="decimal" autocomplete="off" required>
+        <p class="hint" id="price-error" hidden></p>
+      </div>
+      <div class="field">
         <label for="edit-merchant">商家</label>
         <select id="edit-merchant" name="merchant_id">
           <option value="">未指定商家</option>
         </select>
         <p class="hint" id="merchant-field-error" hidden></p>
-      </div>
-      <div class="field">
-        <label for="edit-price">进货价（元/公斤）</label>
-        <input id="edit-price" name="price" type="text" inputmode="decimal" autocomplete="off" required>
-        <p class="hint" id="price-error" hidden></p>
       </div>
       <p class="hint error" id="form-error" hidden></p>
       <dl class="meta" id="edit-meta" hidden>
