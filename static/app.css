@@ -339,6 +339,21 @@ input::placeholder {
   overflow-wrap: anywhere;
 }
 
+/* 货品所属商家的小标签 */
+.merchant-tag {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: rgba(0, 113, 227, 0.08);
+  color: var(--accent);
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  vertical-align: 1px;
+  white-space: nowrap;
+}
+
 .price-cell {
   font-variant-numeric: tabular-nums;
   font-feature-settings: "tnum" 1;

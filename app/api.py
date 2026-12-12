@@ -21,7 +21,9 @@ ORDER_BY = {
 }
 DEFAULT_PER_PAGE = 50
 MAX_PER_PAGE = 200
-SELECT_FIELDS = "id, name, price_fen_per_kg, search_text, version, created_at, updated_at"
+SELECT_FIELDS = (
+    "id, name, price_fen_per_kg, search_text, version, created_at, updated_at, merchant_id"
+)
 UNIT = "元/公斤"
 
 
@@ -52,7 +54,9 @@ def _like(value: str) -> str:
     return value.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
 
 
-def _serialize(row: sqlite3.Row) -> dict:
+def _serialize(row: sqlite3.Row, merchant_names: dict[int, str] | None = None) -> dict:
+    merchant_id = row["merchant_id"]
+    names = merchant_names or {}
     return {
         "id": row["id"],
         "name": row["name"],
@@ -62,7 +66,28 @@ def _serialize(row: sqlite3.Row) -> dict:
         "version": row["version"],
         "created_at": row["created_at"],
         "updated_at": row["updated_at"],
+        "merchant_id": merchant_id,
+        "merchant_name": names.get(merchant_id) if merchant_id is not None else None,
     }
+
+
+def _merchant_names(conn: sqlite3.Connection) -> dict[int, str]:
+    return {row["id"]: row["name"] for row in conn.execute("SELECT id, name FROM merchants")}
+
+
+def _validate_merchant(
+    conn: sqlite3.Connection, raw: object
+) -> tuple[int | None, str | None]:
+    """商家可空；给了就必须是已存在的卡片。"""
+    if raw is None or (isinstance(raw, str) and not raw.strip()):
+        return None, None
+    try:
+        merchant_id = int(str(raw).strip())
+    except (TypeError, ValueError):
+        return None, "商家选择无效"
+    if conn.execute("SELECT 1 FROM merchants WHERE id = ?", (merchant_id,)).fetchone() is None:
+        return None, "所选商家不存在"
+    return merchant_id, None
 
 
 def _validate_name(raw: object) -> tuple[str | None, str | None]:
@@ -133,7 +158,7 @@ def list_products():
         ).fetchall()
 
     return jsonify(
-        items=[_serialize(row) for row in page_rows],
+        items=[_serialize(row, _merchant_names(conn)) for row in page_rows],
         total=total,
         page=page,
         per_page=per_page,
@@ -146,23 +171,26 @@ def list_products():
 @bp.post("/products")
 def create_product():
     payload = request.get_json(silent=True) or {}
+    conn = get_db()
     name, name_error = _validate_name(payload.get("name"))
     price_fen, price_error = _validate_price(payload.get("price"))
+    merchant_id, merchant_error = _validate_merchant(conn, payload.get("merchant_id"))
     fields = {}
     if name_error:
         fields["name"] = name_error
     if price_error:
         fields["price"] = price_error
+    if merchant_error:
+        fields["merchant_id"] = merchant_error
     if fields:
         return _error(400, "validation_failed", fields=fields)
 
-    conn = get_db()
     now = utc_now()
     try:
         cursor = conn.execute(
-            "INSERT INTO products (name, name_key, price_fen_per_kg, search_text, version, created_at, updated_at) "
-            "VALUES (?, ?, ?, ?, 1, ?, ?)",
-            (name, name_key(name), price_fen, search_text(name), now, now),
+            "INSERT INTO products (name, name_key, price_fen_per_kg, search_text, version, "
+            "created_at, updated_at, merchant_id) VALUES (?, ?, ?, ?, 1, ?, ?, ?)",
+            (name, name_key(name), price_fen, search_text(name), now, now, merchant_id),
         )
     except sqlite3.IntegrityError:
         existing = conn.execute(
@@ -174,7 +202,7 @@ def create_product():
     row = conn.execute(
         f"SELECT {SELECT_FIELDS} FROM products WHERE id = ?", (cursor.lastrowid,)
     ).fetchone()
-    return jsonify(_serialize(row)), 201
+    return jsonify(_serialize(row, _merchant_names(conn))), 201
 
 
 @bp.put("/products/<int:product_id>")
@@ -198,6 +226,7 @@ def update_product(product_id: int):
     fields: dict[str, str] = {}
     name = row["name"]
     price_fen = row["price_fen_per_kg"]
+    merchant_id = row["merchant_id"]
     if "name" in payload:
         name, error = _validate_name(payload.get("name"))
         if error:
@@ -206,16 +235,29 @@ def update_product(product_id: int):
         price_fen, error = _validate_price(payload.get("price"))
         if error:
             fields["price"] = error
-    if "name" not in payload and "price" not in payload:
-        fields["name"] = "请至少提交品名或进货价"
+    if "merchant_id" in payload:
+        merchant_id, error = _validate_merchant(conn, payload.get("merchant_id"))
+        if error:
+            fields["merchant_id"] = error
+    if not ({"name", "price", "merchant_id"} & set(payload)):
+        fields["name"] = "请至少提交品名、进货价或商家"
     if fields:
         return _error(400, "validation_failed", fields=fields)
 
     try:
         cursor = conn.execute(
             "UPDATE products SET name = ?, name_key = ?, price_fen_per_kg = ?, search_text = ?, "
-            "version = version + 1, updated_at = ? WHERE id = ? AND version = ?",
-            (name, name_key(name), price_fen, search_text(name), utc_now(), product_id, version),
+            "merchant_id = ?, version = version + 1, updated_at = ? WHERE id = ? AND version = ?",
+            (
+                name,
+                name_key(name),
+                price_fen,
+                search_text(name),
+                merchant_id,
+                utc_now(),
+                product_id,
+                version,
+            ),
         )
     except sqlite3.IntegrityError:
         return _error(409, "duplicate_name", message=f"已存在同名货品：{name}")
@@ -225,7 +267,7 @@ def update_product(product_id: int):
     updated = conn.execute(
         f"SELECT {SELECT_FIELDS} FROM products WHERE id = ?", (product_id,)
     ).fetchone()
-    return jsonify(_serialize(updated))
+    return jsonify(_serialize(updated, _merchant_names(conn)))
 
 
 @bp.delete("/products/<int:product_id>")

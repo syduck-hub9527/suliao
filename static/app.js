@@ -33,6 +33,8 @@
     editSave: $('edit-save'),
     nameError: $('name-error'),
     priceError: $('price-error'),
+    merchantSelect: $('edit-merchant'),
+    merchantError: $('merchant-field-error'),
     formError: $('form-error'),
     editMeta: $('edit-meta'),
     metaCreated: $('meta-created'),
@@ -52,7 +54,8 @@
     total: 0,
     items: [],
     editing: null,
-    deleting: null
+    deleting: null,
+    merchants: []
   };
 
   var priceFormat = new Intl.NumberFormat('zh-CN', {
@@ -231,6 +234,12 @@
     var nameCell = document.createElement('td');
     nameCell.className = 'name-cell';
     nameCell.textContent = item.name;
+    if (item.merchant_name) {
+      var merchantTag = document.createElement('span');
+      merchantTag.className = 'merchant-tag';
+      merchantTag.textContent = item.merchant_name;
+      nameCell.appendChild(merchantTag);
+    }
 
     var priceCell = document.createElement('td');
     priceCell.className = 'num';
@@ -367,6 +376,8 @@
     el.nameError.textContent = '';
     el.priceError.hidden = true;
     el.priceError.textContent = '';
+    el.merchantError.hidden = true;
+    el.merchantError.textContent = '';
     el.formError.hidden = true;
     el.formError.textContent = '';
   }
@@ -381,10 +392,38 @@
     } else if (field === 'price') {
       el.priceError.textContent = message;
       el.priceError.hidden = false;
+    } else if (field === 'merchant_id') {
+      el.merchantError.textContent = message;
+      el.merchantError.hidden = false;
     } else {
       el.formError.textContent = message;
       el.formError.hidden = false;
     }
+  }
+
+  function loadMerchants() {
+    return api('/api/merchants')
+      .then(function (data) {
+        state.merchants = data.items || [];
+        var current = el.merchantSelect.value;
+        el.merchantSelect.textContent = '';
+        var blank = document.createElement('option');
+        blank.value = '';
+        blank.textContent = '未指定商家';
+        el.merchantSelect.appendChild(blank);
+        state.merchants.forEach(function (merchant) {
+          var option = document.createElement('option');
+          option.value = String(merchant.id);
+          option.textContent = merchant.name;
+          el.merchantSelect.appendChild(option);
+        });
+        if (current) {
+          el.merchantSelect.value = current;
+        }
+      })
+      .catch(function () {
+        /* 商家加载失败不阻塞货品编辑，下拉只剩「未指定商家」 */
+      });
   }
 
   function openEditor(item) {
@@ -393,6 +432,7 @@
     el.editTitle.textContent = item ? '编辑货品' : '新增货品';
     el.editName.value = item ? item.name : '';
     el.editPrice.value = item ? String(item.price) : '';
+    el.merchantSelect.value = item && item.merchant_id ? String(item.merchant_id) : '';
     // 已有货品才展示时间；新增时隐藏，避免出现一行空白
     if (item) {
       el.metaCreated.textContent = formatDateTime(item.created_at);
@@ -456,6 +496,8 @@
     var editing = state.editing;
     var name = el.editName.value.trim();
     var price = el.editPrice.value.trim();
+    var merchantValue = el.merchantSelect.value;
+    var merchantId = merchantValue ? Number(merchantValue) : null;
     var payload = {};
 
     if (editing) {
@@ -466,13 +508,17 @@
       if (price !== String(editing.price)) {
         payload.price = price;
       }
-      if (!('name' in payload) && !('price' in payload)) {
+      if ((editing.merchant_id || null) !== merchantId) {
+        payload.merchant_id = merchantId;
+      }
+      if (!('name' in payload) && !('price' in payload) && !('merchant_id' in payload)) {
         closeEditor();
         return;
       }
     } else {
       payload.name = name;
       payload.price = price;
+      payload.merchant_id = merchantId;
     }
 
     el.editSave.disabled = true;
@@ -492,7 +538,8 @@
         if (error.status === 400) {
           showFieldError('name', fields.name);
           showFieldError('price', fields.price);
-          if (!fields.name && !fields.price) {
+          showFieldError('merchant_id', fields.merchant_id);
+          if (!fields.name && !fields.price && !fields.merchant_id) {
             showFieldError('form', error.message);
           }
           return;
@@ -567,5 +614,13 @@
 
   /* ---------- 启动 ---------- */
 
+  loadMerchants();
   load();
+
+  // 商家卡片改名/新增后，编辑弹窗的下拉要跟着更新
+  document.addEventListener('merchants:changed', function () {
+    loadMerchants().then(function () {
+      load();
+    });
+  });
 })();

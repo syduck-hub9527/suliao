@@ -26,6 +26,7 @@
   }
 
   var state = { items: [], editing: null, deleting: null };
+  var loadedOnce = false;
 
   function setStatus(text, isError) {
     el.status.textContent = text || '';
@@ -110,6 +111,11 @@
       .then(function (data) {
         state.items = data.items || [];
         render();
+        // 首次加载不广播，避免货品页在启动时重复请求
+        if (loadedOnce) {
+          document.dispatchEvent(new CustomEvent('merchants:changed'));
+        }
+        loadedOnce = true;
       })
       .catch(function (error) {
         setStatus('读取商家失败：' + error.message, true);

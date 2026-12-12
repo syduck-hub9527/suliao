@@ -62,6 +62,9 @@ class SuliaoAppTestCase(unittest.TestCase):
         response = self.client.get(f"/static/app.js?v={version}")
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.mimetype, "application/javascript")
+        # 读取正文并关闭响应，确保静态文件句柄被释放
+        self.assertGreater(len(response.get_data()), 0)
+        response.close()
 
     # ---------- 初始化数据 ----------
 
@@ -361,11 +364,54 @@ class SuliaoAppTestCase(unittest.TestCase):
         self.assertEqual(deleted.status_code, 200)
         self.assertEqual(self.client.get("/api/merchants").get_json()["total"], 3)
 
+    def test_product_merchant_link(self) -> None:
+        merchants = self.client.get("/api/merchants").get_json()["items"]
+        first, second = merchants[0], merchants[1]
+
+        created = self.client.post(
+            "/api/products",
+            json={"name": "关联测试料", "price": "3.20", "merchant_id": first["id"]},
+        )
+        self.assertEqual(created.status_code, 201)
+        item = created.get_json()
+        self.assertEqual(item["merchant_id"], first["id"])
+        self.assertEqual(item["merchant_name"], first["name"])
+
+        listed = [p for p in self.search(per_page=200).get_json()["items"] if p["id"] == item["id"]][0]
+        self.assertEqual(listed["merchant_name"], first["name"])
+
+        changed = self.client.put(
+            f"/api/products/{item['id']}",
+            json={"version": item["version"], "merchant_id": second["id"]},
+        )
+        self.assertEqual(changed.status_code, 200)
+        self.assertEqual(changed.get_json()["merchant_name"], second["name"])
+
+        cleared = self.client.put(
+            f"/api/products/{item['id']}", json={"version": 2, "merchant_id": None}
+        )
+        self.assertEqual(cleared.status_code, 200)
+        self.assertIsNone(cleared.get_json()["merchant_id"])
+        self.assertIsNone(cleared.get_json()["merchant_name"])
+
+        invalid = self.client.post(
+            "/api/products", json={"name": "无效商家料", "price": "1", "merchant_id": 9999}
+        )
+        self.assertEqual(invalid.status_code, 400)
+        self.assertIn("merchant_id", invalid.get_json()["fields"])
+
+        plain = self.client.post("/api/products", json={"name": "无商家料", "price": "2"})
+        self.assertEqual(plain.status_code, 201)
+        self.assertIsNone(plain.get_json()["merchant_id"])
+
     def test_index_has_merchant_cards(self) -> None:
         html = self.client.get("/").get_data(as_text=True)
         self.assertIn('id="merchant-grid"', html)
         self.assertIn("新增商家", html)
         self.assertIn("merchants.js", html)
+        # 新增/编辑货品的商家下拉
+        self.assertIn('id="edit-merchant"', html)
+        self.assertIn("未指定商家", html)
 
     # ---------- 健康检查与响应头 ----------
 
