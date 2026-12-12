@@ -321,16 +321,17 @@ class SuliaoAppTestCase(unittest.TestCase):
 
     # ---------- 健康检查与响应头 ----------
 
-    def test_additives_page_and_entry_link(self) -> None:
+    def test_additives_page_without_entry_link(self) -> None:
         page = self.client.get("/additives")
         self.assertEqual(page.status_code, 200)
         body = page.get_data(as_text=True)
         self.assertIn("塑料助剂", body)
         self.assertIn("返回货品目录", body)
-        self.assertIn("app.js", body.replace("additives.js", "app.js"))
 
+        # 目录页不再提供入口链接，页面本身仍可直接访问
         index = self.client.get("/").get_data(as_text=True)
-        self.assertIn('href="/additives"', index)
+        self.assertNotIn('href="/additives"', index)
+        self.assertNotIn("助剂速查", index)
 
     def test_additives_payload_structure(self) -> None:
         payload = self.client.get("/additives/data.json").get_json()
