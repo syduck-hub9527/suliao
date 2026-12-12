@@ -319,44 +319,62 @@ class SuliaoAppTestCase(unittest.TestCase):
             self.assertEqual(seed_file(conn, SEED_PATH)["status"], "skipped")
             self.assertEqual(db.count_products(conn), 0)
 
+    # ---------- 商家卡片 ----------
+
+    def test_merchants_seeded(self) -> None:
+        data = self.client.get("/api/merchants").get_json()
+        self.assertEqual(data["total"], 3)
+        self.assertEqual([m["name"] for m in data["items"]], ["商家 1", "商家 2", "商家 3"])
+
+    def test_merchant_crud(self) -> None:
+        created = self.client.post("/api/merchants", json={"name": "华东原料"})
+        self.assertEqual(created.status_code, 201)
+        item = created.get_json()
+        self.assertEqual(item["name"], "华东原料")
+        self.assertEqual(item["version"], 1)
+
+        duplicate = self.client.post("/api/merchants", json={"name": "商家 1"})
+        self.assertEqual(duplicate.status_code, 409)
+        self.assertEqual(duplicate.get_json()["error"], "duplicate_name")
+
+        normalized_duplicate = self.client.post("/api/merchants", json={"name": "商家1"})
+        self.assertEqual(normalized_duplicate.status_code, 409)
+
+        blank = self.client.post("/api/merchants", json={"name": "   "})
+        self.assertEqual(blank.status_code, 400)
+        self.assertIn("name", blank.get_json()["fields"])
+
+        renamed = self.client.put(
+            f"/api/merchants/{item['id']}", json={"name": "华东原料商行", "version": 1}
+        )
+        self.assertEqual(renamed.status_code, 200)
+        self.assertEqual(renamed.get_json()["name"], "华东原料商行")
+        self.assertEqual(renamed.get_json()["version"], 2)
+
+        stale = self.client.put(
+            f"/api/merchants/{item['id']}", json={"name": "冲突名称", "version": 1}
+        )
+        self.assertEqual(stale.status_code, 409)
+        self.assertEqual(stale.get_json()["error"], "version_conflict")
+
+        deleted = self.client.delete(f"/api/merchants/{item['id']}?version=2")
+        self.assertEqual(deleted.status_code, 200)
+        self.assertEqual(self.client.get("/api/merchants").get_json()["total"], 3)
+
+    def test_index_has_merchant_cards(self) -> None:
+        html = self.client.get("/").get_data(as_text=True)
+        self.assertIn('id="merchant-grid"', html)
+        self.assertIn("新增商家", html)
+        self.assertIn("merchants.js", html)
+
     # ---------- 健康检查与响应头 ----------
 
-    def test_additives_page_without_entry_link(self) -> None:
-        page = self.client.get("/additives")
-        self.assertEqual(page.status_code, 200)
-        body = page.get_data(as_text=True)
-        self.assertIn("塑料助剂", body)
-        self.assertIn("返回货品目录", body)
-
-        # 目录页不再提供入口链接，页面本身仍可直接访问
+    def test_additives_feature_is_gone(self) -> None:
+        self.assertEqual(self.client.get("/additives").status_code, 404)
+        self.assertEqual(self.client.get("/additives/data.json").status_code, 404)
         index = self.client.get("/").get_data(as_text=True)
-        self.assertNotIn('href="/additives"', index)
         self.assertNotIn("助剂速查", index)
-
-    def test_additives_payload_structure(self) -> None:
-        payload = self.client.get("/additives/data.json").get_json()
-        self.assertEqual(payload["total"], 21)
-        self.assertEqual([c["count"] for c in payload["categories"]], [4, 4, 5, 8])
-        self.assertEqual(len(payload["items"]), 21)
-
-        ids = [item["id"] for item in payload["items"]]
-        self.assertEqual(len(set(ids)), 21)
-        for item in payload["items"]:
-            for field in ("name", "varieties_html", "uses_html", "selection_html", "example_html"):
-                self.assertTrue(item[field], f"{item['id']} 缺少 {field}")
-            self.assertTrue(item["codes"] or item["aliases"], f"{item['id']} 缺少检索词")
-
-        aliases = {alias["term"]: alias["ids"] for alias in payload["aliases"]}
-        self.assertEqual(
-            sorted(aliases["EBS"]), sorted(["lubricant", "mold_release", "dispersant"])
-        )
-        scenes = {scene["term"]: scene["ids"] for scene in payload["scenes"]}
-        self.assertEqual(scenes["袋口打不开"], ["antiblock"])
-        self.assertNotIn("references", payload)
-
-        coupling = [item for item in payload["items"] if item["id"] == "coupling"][0]
-        self.assertIn("DL-411", coupling["varieties_text"])
-        self.assertIn('href="https://hgjz.cip.com.cn', coupling["example_html"])
+        self.assertNotIn('href="/additives"', index)
 
     def test_health(self) -> None:
         response = self.client.get("/health")

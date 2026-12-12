@@ -11,7 +11,7 @@ from pathlib import Path
 
 from flask import Flask, jsonify, request
 
-from . import api, db, pages
+from . import api, db, merchants, pages
 
 DEFAULT_PER_PAGE = 50
 MAX_BODY_BYTES = 256 * 1024
@@ -29,7 +29,8 @@ def _asset_version() -> str:
     for path in sorted(static_dir.glob("*")):
         if path.is_file():
             digest.update(path.name.encode())
-            digest.update(path.read_bytes())
+            with path.open("rb") as handle:
+                digest.update(handle.read())
     return digest.hexdigest()[:8]
 
 
@@ -63,6 +64,7 @@ def create_app(overrides: dict | None = None) -> Flask:
     db.init_app(app)
     app.register_blueprint(pages.bp)
     app.register_blueprint(api.bp)
+    app.register_blueprint(merchants.bp)
 
     @app.after_request
     def security_headers(response):

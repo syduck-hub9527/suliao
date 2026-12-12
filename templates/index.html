@@ -6,6 +6,7 @@
   <meta name="color-scheme" content="light">
   <title>塑胶原料 · 进货价</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='app.css', v=asset_version) }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='merchants.css', v=asset_version) }}">
 </head>
 <body data-unit="{{ unit }}" data-per-page="{{ per_page }}">
   <header class="topbar">
@@ -16,6 +17,15 @@
   </header>
 
   <main class="shell">
+    <section class="merchants" aria-labelledby="merchants-title">
+      <div class="section-head">
+        <h2 id="merchants-title">商家</h2>
+        <button id="merchant-add" class="btn ghost" type="button">新增商家</button>
+      </div>
+      <ul class="merchant-grid" id="merchant-grid"></ul>
+      <p class="status" id="merchant-status" role="status" aria-live="polite"></p>
+    </section>
+
     <section class="panel search" aria-label="搜索与排序">
       <div class="field field-grow">
         <label for="q">关键词</label>
@@ -97,6 +107,31 @@
     </div>
   </dialog>
 
+  <dialog id="merchant-dialog" class="dialog dialog-narrow">
+    <form id="merchant-form" novalidate>
+      <h2 id="merchant-title">新增商家</h2>
+      <div class="field">
+        <label for="merchant-name">商家名称</label>
+        <input id="merchant-name" name="name" type="text" maxlength="40" autocomplete="off" required>
+        <p class="hint" id="merchant-error" hidden></p>
+      </div>
+      <div class="dialog-actions">
+        <button id="merchant-cancel" class="btn ghost" type="button">取消</button>
+        <button id="merchant-save" class="btn primary" type="submit">保存</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="merchant-confirm" class="dialog dialog-narrow">
+    <h2>删除商家</h2>
+    <p id="merchant-confirm-text" class="confirm-text"></p>
+    <div class="dialog-actions">
+      <button id="merchant-confirm-cancel" class="btn ghost" type="button" autofocus>取消</button>
+      <button id="merchant-confirm-delete" class="btn danger" type="button">删除</button>
+    </div>
+  </dialog>
+
   <script src="{{ url_for('static', filename='app.js', v=asset_version) }}" defer></script>
+  <script src="{{ url_for('static', filename='merchants.js', v=asset_version) }}" defer></script>
 </body>
 </html>
