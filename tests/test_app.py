@@ -228,11 +228,24 @@ class SuliaoAppTestCase(unittest.TestCase):
         self.assertEqual(deleted.get_json()["deleted"], item["id"])
         self.assertEqual(self.search(q="高流动").get_json()["total"], 0)
 
-    def test_duplicate_name_returns_409(self) -> None:
-        response = self.post_product({"name": "UV 531", "price": "50"})
-        self.assertEqual(response.status_code, 409)
-        self.assertEqual(response.get_json()["error"], "duplicate_name")
-        self.assertIn("UV-531", response.get_json()["message"])
+    def test_duplicate_name_is_scoped_per_merchant(self) -> None:
+        # 同一商家内重名拒绝
+        first = self.post_product({"name": "同名测试料", "price": "1", "merchant_id": 1})
+        self.assertEqual(first.status_code, 201)
+        duplicate = self.post_product({"name": "同名测试料", "price": "2", "merchant_id": 1})
+        self.assertEqual(duplicate.status_code, 409)
+        self.assertEqual(duplicate.get_json()["error"], "duplicate_name")
+        self.assertIn("该商家下已存在同名货品", duplicate.get_json()["message"])
+
+        # 规范化后相同也算重名
+        normalized = self.post_product({"name": "同名 测试料", "price": "2", "merchant_id": 1})
+        self.assertEqual(normalized.status_code, 409)
+
+        # 不同商家可以同名
+        other = self.post_product({"name": "同名测试料", "price": "3", "merchant_id": 2})
+        self.assertEqual(other.status_code, 201)
+        self.assertEqual(other.get_json()["name"], "同名测试料")
+        self.assertEqual(other.get_json()["merchant_id"], 2)
 
     def test_field_validation(self) -> None:
         cases = [

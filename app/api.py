@@ -198,9 +198,12 @@ def create_product():
         )
     except sqlite3.IntegrityError:
         existing = conn.execute(
-            "SELECT name FROM products WHERE name_key = ?", (name_key(name),)
+            "SELECT name FROM products WHERE name_key = ? AND merchant_id IS ?",
+            (name_key(name), merchant_id),
         ).fetchone()
-        message = f"已存在同名货品：{existing['name']}" if existing else "已存在同名货品"
+        message = (
+            f"该商家下已存在同名货品：{existing['name']}" if existing else "该商家下已存在同名货品"
+        )
         return _error(409, "duplicate_name", message=message)
 
     row = conn.execute(
@@ -264,7 +267,7 @@ def update_product(product_id: int):
             ),
         )
     except sqlite3.IntegrityError:
-        return _error(409, "duplicate_name", message=f"已存在同名货品：{name}")
+        return _error(409, "duplicate_name", message=f"该商家下已存在同名货品：{name}")
     if cursor.rowcount == 0:
         return _error(409, "version_conflict", message="记录已被他人修改，请重新加载后再提交")
 
