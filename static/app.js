@@ -254,18 +254,15 @@
     var timeCell = document.createElement('td');
     timeCell.className = 'time-cell';
     var created = document.createElement('time');
-    var createdText = formatDateTime(item.created_at);
-    created.dateTime = item.created_at || '';
-    created.textContent = createdText;
-    created.title = '添加于 ' + createdText;
+    // 改过的货品只显示修改时间；没改过的就是添加时间
+    var edited = Boolean(item.updated_at && item.updated_at !== item.created_at);
+    var shown = formatDateTime(edited ? item.updated_at : item.created_at);
+    created.dateTime = (edited ? item.updated_at : item.created_at) || '';
+    created.textContent = shown;
+    created.title = edited
+      ? '添加于 ' + formatDateTime(item.created_at) + ' · 最近更新 ' + shown
+      : '添加于 ' + shown;
     timeCell.appendChild(created);
-    var modified = document.createElement('small');
-    modified.className = 'updated-note';
-    if (item.updated_at && item.updated_at !== item.created_at) {
-      modified.textContent = '改 ' + formatDateTime(item.updated_at);
-      modified.title = '最近更新 ' + formatDateTime(item.updated_at);
-      timeCell.appendChild(modified);
-    }
 
     var actions = document.createElement('td');
     actions.className = 'actions';

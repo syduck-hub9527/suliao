@@ -425,6 +425,13 @@ class SuliaoAppTestCase(unittest.TestCase):
         self.assertEqual(blocked.get_json()["error"], "merchant_in_use")
         self.assertIn("还有 1 条货品", blocked.get_json()["message"])
 
+    def test_time_column_shows_single_timestamp(self) -> None:
+        html = self.client.get("/").get_data(as_text=True)
+        self.assertIn('<th scope="col" class="time-col">时间</th>', html)
+        # 弹窗仍保留两段时间，用于核对
+        self.assertIn('id="meta-created"', html)
+        self.assertIn('id="meta-updated"', html)
+
     def test_merchant_layout_order(self) -> None:
         html = self.client.get("/").get_data(as_text=True)
         # 商家区在搜索框之后、货品列表之前
