@@ -414,6 +414,17 @@ class SuliaoAppTestCase(unittest.TestCase):
         self.assertEqual(missing.status_code, 400)
         self.assertEqual(missing.get_json()["fields"]["merchant_id"], "请选择商家")
 
+    def test_merchant_delete_blocked_when_in_use(self) -> None:
+        merchant = self.client.get("/api/merchants").get_json()["items"][0]
+        self.post_product({"name": "占用商家料", "price": "1", "merchant_id": merchant["id"]})
+
+        blocked = self.client.delete(
+            f"/api/merchants/{merchant['id']}?version={merchant['version']}"
+        )
+        self.assertEqual(blocked.status_code, 409)
+        self.assertEqual(blocked.get_json()["error"], "merchant_in_use")
+        self.assertIn("还有 1 条货品", blocked.get_json()["message"])
+
     def test_merchant_layout_order(self) -> None:
         html = self.client.get("/").get_data(as_text=True)
         # 商家区在搜索框之后、货品列表之前

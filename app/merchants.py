@@ -143,6 +143,16 @@ def delete_merchant(merchant_id: int):
     if version != row["version"]:
         return _error(409, "version_conflict", message="卡片已被修改，请刷新后再试")
 
+    in_use = conn.execute(
+        "SELECT COUNT(*) AS c FROM products WHERE merchant_id = ?", (merchant_id,)
+    ).fetchone()["c"]
+    if in_use:
+        return _error(
+            409,
+            "merchant_in_use",
+            message=f"该商家下还有 {in_use} 条货品，先改到其他商家或删除后再删卡片",
+        )
+
     cursor = conn.execute(
         "DELETE FROM merchants WHERE id = ? AND version = ?", (merchant_id, version)
     )
