@@ -253,6 +253,29 @@ class SuliaoAppTestCase(unittest.TestCase):
         )
         self.assertEqual(duplicate.status_code, 409)
 
+    def test_price_accepts_comma_decimal_separator(self) -> None:
+        # iOS/Android 数字键盘在部分区域用逗号做小数点
+        cases = [
+            ("1,8", "1.80"),
+            ("1,80", "1.80"),
+            ("１２，５", "12.50"),
+            ("1,000", "1000.00"),
+            ("1,234.5", "1234.50"),
+            ("1.234,56", "1234.56"),
+        ]
+        for index, (raw, expected) in enumerate(cases):
+            response = self.client.post(
+                "/api/products", json={"name": f"逗号测试{index}", "price": raw}
+            )
+            self.assertEqual(response.status_code, 201, raw)
+            self.assertEqual(response.get_json()["price"], expected, raw)
+
+        bad = self.client.post(
+            "/api/products", json={"name": "逗号精度测试", "price": "1,2345"}
+        )
+        self.assertEqual(bad.status_code, 400)
+        self.assertIn("price", bad.get_json()["fields"])
+
     def test_zero_price_allowed(self) -> None:
         response = self.client.post("/api/products", json={"name": "样品料", "price": "0"})
         self.assertEqual(response.status_code, 201)
