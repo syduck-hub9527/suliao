@@ -590,8 +590,8 @@
           return;
         }
         if (error.payload && error.payload.error === 'duplicate_name') {
-          // 同一商家下重名：顶部红色提示，不关闭弹窗
-          showToast(error.message || '该商家下已存在同名货品');
+          // 同一商家下重名：顶部红色提示，只说结论，不关闭弹窗
+          showToast('货品名已存在');
           el.editName.focus();
           el.editName.select();
           return;
