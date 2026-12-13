@@ -770,3 +770,18 @@ tbody tr:nth-child(even) .name-cell::before {
   }
 }
 
+/* 移动端：iOS 对 fixed 背景与重模糊不友好，做轻量降级 */
+@media (max-width: 860px) {
+  body {
+    background-attachment: scroll;
+  }
+}
+
+@media (max-width: 640px) {
+  .panel,
+  .dialog {
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+}
+
