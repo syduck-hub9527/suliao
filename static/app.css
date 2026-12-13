@@ -353,6 +353,15 @@ input::placeholder {
   overflow-wrap: anywhere;
 }
 
+/* 品名可以截断，但店铺标签永远紧跟其后，不单独换行 */
+.name-text {
+  min-width: 0;
+}
+
+.merchant-tag {
+  flex: 0 0 auto;
+}
+
 /* 货品所属商家的小标签 */
 .merchant-tag {
   display: inline-block;
@@ -633,7 +642,26 @@ input::placeholder {
 
   .list .name-cell {
     grid-area: name;
+    display: flex;
+    align-items: center;
     min-width: 0;
+  }
+
+  .list .name-text {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .list .name-cell::before {
+    flex: 0 0 auto;
+  }
+
+  .list .merchant-tag {
+    max-width: 45%;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .list td.num {

@@ -233,7 +233,11 @@
 
     var nameCell = document.createElement('td');
     nameCell.className = 'name-cell';
-    nameCell.textContent = item.name;
+    var nameText = document.createElement('span');
+    nameText.className = 'name-text';
+    nameText.textContent = item.name;
+    nameText.title = item.name;
+    nameCell.appendChild(nameText);
     if (item.merchant_name) {
       var merchantTag = document.createElement('span');
       merchantTag.className = 'merchant-tag';
