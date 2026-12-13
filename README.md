@@ -116,7 +116,7 @@ python -m unittest discover -s tests -v                 # 接口与检索测试
 
 ## 4. 页面与视觉设计
 
-前端参考 Apple 系统界面的排版、控件和反馈方式，采用中文界面。桌面端优先保证价格易扫读，移动端优先保证搜索和编辑按钮易点击。
+前端参考 Apple 系统界面的排版、控件和反馈方式，采用中文界面。桌面端优先保证价格易扫读，移动端优先保证搜索和编辑按钮易点击。**配色与图标**采用淡蓝到淡紫的柔和渐变背景、半透明白色面板与靛蓝主色（`#4a58a0`）；图标为内联 SVG：顶栏书本、搜索放大镜、新增加号、列表行烧瓶/包装盒（奇偶交替紫、绿底色）、商家卡片店铺图标。
 
 交互与动效遵循 Emil Kowalski 的 `emil-design-eng` / `apple-design` 规范：按钮按下立即 `scale(0.97)`（140ms 强 `ease-out`，不等释放）；弹窗保持居中、以 `scale(0.96) + opacity` 入场（180ms）；hover 效果只在 `(hover: hover) and (pointer: fine)` 下生效，避免触屏残留高亮；价格与时间统一 `tabular-nums`，秒数变化不抖动；`prefers-reduced-motion` 下保留透明度过渡、去掉位移与缩放。时间一律显示绝对时间（`YYYY-MM-DD HH:mm:ss`），不用“几天前”。
 

@@ -1,17 +1,25 @@
 /* 塑胶原料进货价 — 单文件样式，无预处理器、无外部字体、无 CDN。 */
 
 :root {
-  --bg: #f5f5f7;
-  --panel: #ffffff;
-  --text: #1d1d1f;
-  --muted: #6e6e73;
-  --line: rgba(0, 0, 0, 0.09);
-  --line-strong: rgba(0, 0, 0, 0.16);
-  --accent: #0071e3;
-  --accent-dark: #0062c4;
-  --danger: #d70015;
-  --radius: 14px;
-  --shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 8px 24px rgba(0, 0, 0, 0.05);
+  --bg: #eef2fb;
+  --panel: rgba(255, 255, 255, 0.74);
+  --panel-solid: #ffffff;
+  --text: #232a47;
+  --muted: #6e7691;
+  --line: rgba(35, 42, 71, 0.08);
+  --line-strong: rgba(35, 42, 71, 0.16);
+  --accent: #4a58a0;
+  --accent-dark: #3b4785;
+  --accent-soft: #eceafe;
+  --mint-soft: #e3f5ec;
+  --danger: #c2352f;
+  --radius: 16px;
+  --shadow: 0 1px 2px rgba(35, 42, 71, 0.04), 0 18px 40px rgba(70, 82, 140, 0.12);
+
+  /* 参考图配色：淡蓝到淡紫的柔和背景 + 靛蓝主色 */
+  --grad-page: linear-gradient(158deg, #eef3fe 0%, #f6f0fb 52%, #edf4fd 100%);
+  --grad-primary: linear-gradient(135deg, #5566b8 0%, #3f4c8d 100%);
+  --grad-primary-hover: linear-gradient(135deg, #4b5aa6 0%, #37427c 100%);
 
   /* 强 ease-out：入场与按压反馈都用它；内置 ease 太软 */
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
@@ -38,7 +46,13 @@ body {
 
 body {
   min-height: 100vh;
-  background: var(--bg);
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(1100px 520px at 12% -8%, #e2ecff 0%, rgba(226, 236, 255, 0) 62%),
+    radial-gradient(900px 480px at 88% -4%, #f2e7fb 0%, rgba(242, 231, 251, 0) 60%),
+    radial-gradient(900px 620px at 78% 104%, #e7f1fd 0%, rgba(231, 241, 253, 0) 62%),
+    var(--grad-page);
+  background-attachment: fixed;
   color: var(--text);
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
     "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", "Source Han Sans SC", sans-serif;
@@ -105,9 +119,11 @@ body {
 
 .panel {
   background: var(--panel);
-  border: 1px solid var(--line);
+  border: 1px solid rgba(255, 255, 255, 0.72);
   border-radius: var(--radius);
   box-shadow: var(--shadow);
+  backdrop-filter: blur(18px) saturate(1.05);
+  -webkit-backdrop-filter: blur(18px) saturate(1.05);
 }
 
 .search {
@@ -158,20 +174,20 @@ select {
   width: 100%;
   min-height: 40px;
   padding: 8px 12px;
-  background: #fbfbfd;
-  border: 1px solid var(--line-strong);
-  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.82);
+  border: 1px solid rgba(35, 42, 71, 0.12);
+  border-radius: 12px;
   outline: none;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+  transition: border-color var(--dur-ui) ease, box-shadow var(--dur-ui) ease, background var(--dur-ui) ease;
 }
 
 input[type="search"]:focus,
 input[type="text"]:focus,
 input[type="password"]:focus,
 select:focus {
-  background: #ffffff;
+  background-color: #ffffff;
   border-color: var(--accent);
-  box-shadow: 0 0 0 3px rgba(0, 113, 227, 0.18);
+  box-shadow: 0 0 0 3px rgba(74, 88, 160, 0.20);
 }
 
 input::placeholder {
@@ -211,9 +227,10 @@ input::placeholder {
 }
 
 .btn.primary {
-  background: var(--accent);
-  border-color: var(--accent);
+  background: var(--grad-primary);
+  border-color: transparent;
   color: #ffffff;
+  box-shadow: 0 10px 22px rgba(63, 76, 141, 0.26);
 }
 
 .btn.ghost {
@@ -233,8 +250,7 @@ input::placeholder {
   }
 
   .btn.primary:hover {
-    background: var(--accent-dark);
-    border-color: var(--accent-dark);
+    background: var(--grad-primary-hover);
   }
 
   .btn.ghost:hover {
@@ -328,7 +344,7 @@ input::placeholder {
 
 @media (hover: hover) and (pointer: fine) {
   .list tbody tr:hover {
-    background: #fafafc;
+    background: rgba(255, 255, 255, 0.55);
   }
 }
 
@@ -343,8 +359,8 @@ input::placeholder {
   margin-left: 8px;
   padding: 1px 8px;
   border-radius: 999px;
-  background: rgba(0, 113, 227, 0.08);
-  color: var(--accent);
+  background: rgba(91, 91, 214, 0.10);
+  color: #4b4fa8;
   font-size: 11.5px;
   font-weight: 500;
   letter-spacing: 0.01em;
@@ -410,9 +426,12 @@ input::placeholder {
 .dialog {
   width: min(440px, calc(100vw - 32px));
   padding: 22px;
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.78);
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.9);
+  backdrop-filter: blur(24px) saturate(1.05);
+  -webkit-backdrop-filter: blur(24px) saturate(1.05);
+  box-shadow: 0 30px 70px rgba(35, 42, 71, 0.26);
   /* 模态保持居中缩放入场，不学 popover 的 origin 定位 */
   transition: opacity var(--dur-ui) var(--ease-out), transform var(--dur-ui) var(--ease-out);
 }
@@ -429,7 +448,7 @@ input::placeholder {
 }
 
 .dialog::backdrop {
-  background: rgba(0, 0, 0, 0.32);
+  background: rgba(35, 42, 71, 0.30);
   transition: opacity var(--dur-ui) var(--ease-out);
 }
 
@@ -657,3 +676,97 @@ input::placeholder {
     transform: none;
   }
 }
+
+/* ===== 参考图主题：图标与配色细节（仅样式） ===== */
+
+:root {
+  --icon-book: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='black'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Crect%20x='5'%20y='3.5'%20width='14'%20height='17'%20rx='2.5'/%3E%3Cpath%20d='M9%203.5V20.5'/%3E%3Cpath%20d='M12.5%208H16M12.5%2012H16'/%3E%3C/svg%3E");
+  --icon-plus: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='black'%20stroke-width='2.2'%20stroke-linecap='round'%3E%3Cpath%20d='M12%205v14M5%2012h14'/%3E%3C/svg%3E");
+  --icon-search: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='black'%20stroke-width='1.8'%20stroke-linecap='round'%3E%3Ccircle%20cx='11'%20cy='11'%20r='6.4'/%3E%3Cpath%20d='M15.8%2015.8L20%2020'/%3E%3C/svg%3E");
+  --icon-flask: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='48'%20height='48'%20viewBox='0%200%2048%2048'%3E%3Crect%20width='48'%20height='48'%20rx='14'%20fill='%23E9E9FD'/%3E%3Cpath%20d='M20%2013h8v8l6.2%2012.4A3%203%200%200%201%2031.5%2038h-15a3%203%200%200%201-2.7-4.6L20%2021z'%20fill='none'%20stroke='%235B5BD6'%20stroke-width='2.4'%20stroke-linejoin='round'/%3E%3Cpath%20d='M17.6%2030h12.8'%20stroke='%235B5BD6'%20stroke-width='2.4'%20stroke-linecap='round'/%3E%3C/svg%3E");
+  --icon-box: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='48'%20height='48'%20viewBox='0%200%2048%2048'%3E%3Crect%20width='48'%20height='48'%20rx='14'%20fill='%23E3F5EC'/%3E%3Cpath%20d='M24%2012l11%206v12l-11%206-11-6V18z'%20fill='none'%20stroke='%232F9E6F'%20stroke-width='2.4'%20stroke-linejoin='round'/%3E%3Cpath%20d='M13%2018l11%206%2011-6M24%2024v12'%20fill='none'%20stroke='%232F9E6F'%20stroke-width='2.4'%20stroke-linejoin='round'/%3E%3C/svg%3E");
+  --icon-store: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='48'%20height='48'%20viewBox='0%200%2048%2048'%3E%3Crect%20width='48'%20height='48'%20rx='14'%20fill='%23ECEBFE'/%3E%3Cpath%20d='M15%2022v12h18V22'%20fill='none'%20stroke='%235B5BD6'%20stroke-width='2.4'%20stroke-linejoin='round'/%3E%3Cpath%20d='M13%2022l2.2-8h17.6L35%2022'%20fill='none'%20stroke='%235B5BD6'%20stroke-width='2.4'%20stroke-linejoin='round'/%3E%3Cpath%20d='M13%2022h22'%20stroke='%235B5BD6'%20stroke-width='2.4'%20stroke-linecap='round'/%3E%3Cpath%20d='M21%2034v-6h6v6'%20fill='none'%20stroke='%235B5BD6'%20stroke-width='2.4'%20stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+
+/* 顶栏书本图标 */
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.brand::before {
+  content: "";
+  flex: 0 0 auto;
+  width: 20px;
+  height: 20px;
+  background-color: currentColor;
+  -webkit-mask: var(--icon-book) center / contain no-repeat;
+  mask: var(--icon-book) center / contain no-repeat;
+  opacity: 0.82;
+}
+
+/* 搜索框放大镜 */
+#q {
+  padding-left: 38px;
+  background-image: var(--icon-search);
+  background-repeat: no-repeat;
+  background-position: 13px center;
+  background-size: 16px 16px;
+}
+
+/* 新增货品按钮的加号 */
+#add-btn::before {
+  content: "";
+  width: 14px;
+  height: 14px;
+  margin-right: 6px;
+  background-color: currentColor;
+  -webkit-mask: var(--icon-plus) center / contain no-repeat;
+  mask: var(--icon-plus) center / contain no-repeat;
+}
+
+/* 列表行图标：奇偶交替烧瓶 / 包装盒，对应参考图的紫、绿两种底色 */
+.name-cell::before {
+  content: "";
+  display: inline-block;
+  width: 30px;
+  height: 30px;
+  margin-right: 10px;
+  vertical-align: -8px;
+  border-radius: 10px;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 30px 30px;
+}
+
+tbody tr:nth-child(odd) .name-cell::before {
+  background-image: var(--icon-flask);
+}
+
+tbody tr:nth-child(even) .name-cell::before {
+  background-image: var(--icon-box);
+}
+
+@media (max-width: 640px) {
+  .brand::before {
+    width: 18px;
+    height: 18px;
+  }
+
+  .name-cell::before {
+    width: 26px;
+    height: 26px;
+    margin-right: 8px;
+    vertical-align: -6px;
+    background-size: 26px 26px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brand::before,
+  #add-btn::before {
+    transition: none;
+  }
+}
+

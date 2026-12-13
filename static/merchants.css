@@ -78,11 +78,24 @@
   flex-direction: column;
   gap: 2px;
   padding: 14px 14px 10px;
-  background: var(--panel);
-  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.78);
   border-radius: var(--radius);
-  box-shadow: var(--shadow);
-  transition: transform var(--dur-press) var(--ease-out), border-color var(--dur-ui) ease;
+  box-shadow: 0 12px 28px rgba(70, 82, 140, 0.10);
+  backdrop-filter: blur(14px) saturate(1.04);
+  -webkit-backdrop-filter: blur(14px) saturate(1.04);
+  transition: transform var(--dur-press) var(--ease-out), border-color var(--dur-ui) ease,
+    box-shadow var(--dur-ui) ease;
+}
+
+/* 参考图里的店铺图标：淡紫圆角底 + 靛蓝线条 */
+.merchant-open::before {
+  content: "";
+  width: 30px;
+  height: 30px;
+  margin-bottom: 6px;
+  border-radius: 10px;
+  background: var(--icon-store) center / 30px no-repeat;
 }
 
 .merchant-card:active {
@@ -139,15 +152,16 @@
 
 @media (hover: hover) and (pointer: fine) {
   .merchant-card:hover {
-    border-color: var(--line-strong);
+    border-color: rgba(91, 91, 214, 0.28);
+    box-shadow: 0 16px 32px rgba(70, 82, 140, 0.14);
   }
 }
 
 .merchant-empty {
   grid-column: 1 / -1;
   padding: 18px 14px;
-  background: var(--panel);
-  border: 1px dashed var(--line-strong);
+  background: rgba(255, 255, 255, 0.6);
+  border: 1px dashed rgba(91, 91, 214, 0.28);
   border-radius: var(--radius);
   color: var(--muted);
   font-size: 14px;
@@ -162,6 +176,13 @@
 
   .merchant-card {
     padding: 12px 12px 8px;
+  }
+
+  .merchant-open::before {
+    width: 26px;
+    height: 26px;
+    margin-bottom: 5px;
+    background-size: 26px 26px;
   }
 
   .merchant-name {
