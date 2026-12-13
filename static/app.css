@@ -601,14 +601,21 @@ input::placeholder {
   }
 
   .list,
-  .list tbody,
-  .list tr,
-  .list td {
+  .list tbody {
     display: block;
     width: 100%;
   }
 
+  /* 手机端两行：第一行 品名 + 价格，第二行 编辑 / 删除 */
   .list tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "name price"
+      "actions actions";
+    column-gap: 12px;
+    row-gap: 10px;
+    align-items: center;
     padding: 12px 14px;
     border-bottom: 1px solid var(--line);
   }
@@ -618,35 +625,46 @@ input::placeholder {
   }
 
   .list td {
+    display: block;
+    width: auto;
     padding: 0;
     border: 0;
   }
 
+  .list .name-cell {
+    grid-area: name;
+    min-width: 0;
+  }
+
   .list td.num {
-    margin-top: 2px;
-    text-align: left;
-    width: auto;
+    grid-area: price;
+    margin: 0;
+    text-align: right;
+    white-space: nowrap;
   }
 
   .list td.num .price-cell {
-    font-size: 17px;
+    display: inline-flex;
+    align-items: baseline;
+    gap: 3px;
+    font-size: 16.5px;
     font-weight: 600;
   }
 
   .list td.num .price-cell small {
-    font-size: 12px;
+    font-size: 11px;
     font-weight: 400;
   }
 
+  /* 手机端只保留两行，时间放进编辑弹窗查看 */
   .list td.time-cell {
-    width: auto;
-    margin-top: 4px;
-    font-size: 12px;
+    display: none;
   }
 
-  .list td  .list td.actions {
+  .list td.actions {
+    grid-area: actions;
     width: auto;
-    margin-top: 8px;
+    margin: 0;
     text-align: left;
   }
 
@@ -657,7 +675,7 @@ input::placeholder {
 
   .row-actions .btn {
     flex: 1 1 0;
-    min-height: 40px;
+    min-height: 36px;
   }
 }
 
