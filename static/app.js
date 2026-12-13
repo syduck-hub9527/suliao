@@ -113,6 +113,43 @@
     el.status.className = 'status' + (kind === 'error' ? ' error' : '');
   }
 
+  /* ---------- 顶部提示条 ---------- */
+
+  var toastTimer = null;
+  var toastHideTimer = null;
+
+  function showToast(message) {
+    var toast = document.getElementById('toast');
+    if (!toast) {
+      return;
+    }
+    toast.textContent = message || '操作未完成';
+    if (typeof toast.showPopover === 'function') {
+      try {
+        toast.showPopover();
+      } catch (error) {
+        /* 已经打开或浏览器不支持，忽略 */
+      }
+    }
+    window.requestAnimationFrame(function () {
+      toast.classList.add('is-visible');
+    });
+    window.clearTimeout(toastTimer);
+    window.clearTimeout(toastHideTimer);
+    toastTimer = window.setTimeout(function () {
+      toast.classList.remove('is-visible');
+      toastHideTimer = window.setTimeout(function () {
+        if (typeof toast.hidePopover === 'function') {
+          try {
+            toast.hidePopover();
+          } catch (error) {
+            /* 已经关闭 */
+          }
+        }
+      }, 220);
+    }, 3200);
+  }
+
   function showEmpty(text, actionLabel, action) {
     el.empty.hidden = false;
     el.emptyText.textContent = text;
@@ -553,7 +590,10 @@
           return;
         }
         if (error.payload && error.payload.error === 'duplicate_name') {
-          showFieldError('name', error.message);
+          // 同一商家下重名：顶部红色提示，不关闭弹窗
+          showToast(error.message || '该商家下已存在同名货品');
+          el.editName.focus();
+          el.editName.select();
           return;
         }
         showFieldError('form', error.message);

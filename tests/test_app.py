@@ -425,6 +425,12 @@ class SuliaoAppTestCase(unittest.TestCase):
         self.assertEqual(blocked.get_json()["error"], "merchant_in_use")
         self.assertIn("还有 1 条货品", blocked.get_json()["message"])
 
+    def test_toast_region_for_duplicate_name(self) -> None:
+        html = self.client.get("/").get_data(as_text=True)
+        self.assertIn('id="toast"', html)
+        self.assertIn('popover="manual"', html)
+        self.assertIn('role="alert"', html)
+
     def test_time_column_shows_single_timestamp(self) -> None:
         html = self.client.get("/").get_data(as_text=True)
         self.assertIn('<th scope="col" class="time-col">时间</th>', html)
