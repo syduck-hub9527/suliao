@@ -642,16 +642,15 @@ input::placeholder {
 
   .list .name-cell {
     grid-area: name;
-    display: flex;
-    align-items: center;
+    display: block;
     min-width: 0;
   }
 
+  /* 品名完整显示、自动换行；店铺标签按行内流跟在最后一个字后面 */
   .list .name-text {
     min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    white-space: normal;
+    overflow-wrap: anywhere;
   }
 
   .list .name-cell::before {
