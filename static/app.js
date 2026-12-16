@@ -508,8 +508,9 @@
     } else {
       el.editDialog.setAttribute('open', 'open');
     }
-    el.editName.focus();
-    el.editName.select();
+    // 只打开窗口：不聚焦、不全选品名（手机上也不会弹键盘）
+    el.editDialog.setAttribute('tabindex', '-1');
+    el.editDialog.focus({ preventScroll: true });
   }
 
   function closeEditor() {
