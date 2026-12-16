@@ -17,24 +17,6 @@
   </header>
 
   <main class="shell">
-    <section class="panel search" aria-label="搜索与排序">
-      <div class="field field-grow">
-        <label for="q">关键词</label>
-        <input id="q" name="q" type="search" inputmode="search" autocomplete="off" spellcheck="false"
-               placeholder="品名、型号或拼音，例如 UV-531 / chuweiji / cwj">
-      </div>
-      <div class="field field-sort">
-        <label for="sort">排序</label>
-        <select id="sort" name="sort">
-          <option value="updated">最近更新</option>
-          <option value="relevance">相关度</option>
-          <option value="price_asc">价格从低到高</option>
-          <option value="price_desc">价格从高到低</option>
-        </select>
-      </div>
-      <button id="clear-btn" class="btn ghost clear" type="button">清除条件</button>
-    </section>
-
     <section class="merchants" aria-labelledby="merchants-title">
       <div class="section-head">
         <h2 id="merchants-title">
@@ -51,6 +33,24 @@
       </div>
       <ul class="merchant-grid" id="merchant-grid"></ul>
       <p class="status" id="merchant-status" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="panel search" aria-label="搜索与排序">
+      <div class="field field-grow">
+        <label for="q">关键词</label>
+        <input id="q" name="q" type="search" inputmode="search" autocomplete="off" spellcheck="false"
+               placeholder="品名、型号或拼音，例如 UV-531 / chuweiji / cwj">
+      </div>
+      <div class="field field-sort">
+        <label for="sort">排序</label>
+        <select id="sort" name="sort">
+          <option value="updated">最近更新</option>
+          <option value="relevance">相关度</option>
+          <option value="price_asc">价格从低到高</option>
+          <option value="price_desc">价格从高到低</option>
+        </select>
+      </div>
+      <button id="clear-btn" class="btn ghost clear" type="button">清除条件</button>
     </section>
 
     <p class="status" id="status" role="status" aria-live="polite"></p>

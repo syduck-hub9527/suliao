@@ -440,9 +440,9 @@ class SuliaoAppTestCase(unittest.TestCase):
 
     def test_merchant_layout_order(self) -> None:
         html = self.client.get("/").get_data(as_text=True)
-        # 商家区在搜索框之后、货品列表之前
-        self.assertLess(html.index('class="panel search"'), html.index('id="merchant-grid"'))
-        self.assertLess(html.index('id="merchant-grid"'), html.index('id="list"'))
+        # 商家区在搜索框上方、货品列表之前
+        self.assertLess(html.index('id="merchant-grid"'), html.index('class="panel search"'))
+        self.assertLess(html.index('class="panel search"'), html.index('id="list"'))
         # 弹窗里商家下拉在进货价之后
         self.assertLess(html.index('id="edit-price"'), html.index('id="edit-merchant"'))
 
