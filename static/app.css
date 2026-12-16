@@ -342,7 +342,7 @@ input::placeholder {
   border-bottom: 0;
 }
 
-@media (hover: hover) and (pointer: fine) {
+@media (min-width: 641px) and (hover: hover) and (pointer: fine) {
   .list tbody tr:hover {
     background: rgba(255, 255, 255, 0.55);
   }
@@ -869,6 +869,72 @@ tbody tr:nth-child(even) .name-cell::before {
   .dialog {
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
+  }
+}
+
+
+/* ===== 手机端：货品独立卡片（参考图式样，仅样式，不改内容与布局） ===== */
+@media (max-width: 640px) {
+  /* 外层列表容器不再当一张大卡片，让每一行各自独立 */
+  .panel:has(> #list) {
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  .list {
+    border-collapse: separate;
+  }
+
+  .list tr {
+    margin: 0 0 12px;
+    padding: 14px 16px;
+    border: 1px solid rgba(255, 255, 255, 0.26);
+    border-radius: 18px;
+    background:
+      radial-gradient(115% 170% at 96% -20%,
+        rgba(255, 255, 255, 0.22) 0 24%,
+        rgba(255, 255, 255, 0.10) 24% 34%,
+        rgba(255, 255, 255, 0.16) 34% 44%,
+        rgba(255, 255, 255, 0.07) 44% 54%,
+        transparent 54%),
+      linear-gradient(135deg, #5566b8 0%, #46549b 45%, #5a6cc0 100%);
+    box-shadow: 0 14px 30px rgba(63, 76, 141, 0.28);
+  }
+
+  .list tbody tr:last-child {
+    margin-bottom: 0;
+  }
+
+  .list td {
+    color: #ffffff;
+  }
+
+  .list .name-text,
+  .list td.num .price-cell {
+    color: #ffffff;
+  }
+
+  .list td.num .price-cell small {
+    color: rgba(255, 255, 255, 0.78);
+  }
+
+  .list .merchant-tag {
+    background: rgba(255, 255, 255, 0.16);
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+  }
+
+  .row-actions .btn {
+    background: rgba(255, 255, 255, 0.10);
+    border-color: rgba(255, 255, 255, 0.38);
+    color: #ffffff;
+  }
+
+  .row-actions .btn:active {
+    background: rgba(255, 255, 255, 0.20);
   }
 }
 
