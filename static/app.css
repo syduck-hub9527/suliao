@@ -382,7 +382,7 @@ input::placeholder {
   font-variant-numeric: tabular-nums;
   font-feature-settings: "tnum" 1;
   white-space: nowrap;
-  color: #ff0000;
+  color: #e00000;
 }
 
 .price-cell small {
@@ -919,11 +919,11 @@ tbody tr:nth-child(even) .name-cell::before {
 
   /* 纯红价格 */
   .list td.num .price-cell {
-    color: #ff0000;
+    color: #e00000;
   }
 
   .list td.num .price-cell small {
-    color: #ff0000;
+    color: #e00000;
     opacity: 0.85;
   }
 
