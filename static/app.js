@@ -360,7 +360,7 @@
     syncFilters();
     state.sort = 'updated';
     load();
-    el.q.focus();
+    // 不自动聚焦关键词输入框，避免手机上弹出键盘
   }
 
   el.q.addEventListener('input', function () {
