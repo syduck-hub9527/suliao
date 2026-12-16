@@ -13,8 +13,6 @@
   var el = {
     q: $('q'),
     sort: $('sort'),
-    sortDrawer: $('sort-drawer'),
-    sortCurrent: $('sort-current'),
     clear: $('clear-btn'),
     add: $('add-btn'),
     status: $('status'),
@@ -361,16 +359,8 @@
     el.sort.value = 'updated';
     syncFilters();
     state.sort = 'updated';
-    syncSortLabel();
     load();
     // 不自动聚焦关键词输入框，避免手机上弹出键盘
-  }
-
-  function syncSortLabel() {
-    var option = el.sort.options[el.sort.selectedIndex];
-    if (el.sortCurrent && option) {
-      el.sortCurrent.textContent = option.textContent;
-    }
   }
 
   el.q.addEventListener('input', function () {
@@ -417,10 +407,6 @@
   el.sort.addEventListener('change', function () {
     state.sort = el.sort.value;
     state.page = 1;
-    syncSortLabel();
-    if (el.sortDrawer) {
-      el.sortDrawer.open = false;
-    }
     load();
   });
 
@@ -712,7 +698,6 @@
 
   /* ---------- 启动 ---------- */
 
-  syncSortLabel();
   loadMerchants();
   load();
 
