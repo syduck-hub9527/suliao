@@ -382,7 +382,7 @@ input::placeholder {
   font-variant-numeric: tabular-nums;
   font-feature-settings: "tnum" 1;
   white-space: nowrap;
-  color: #a8576f;
+  color: #d92d20;
 }
 
 .price-cell small {
@@ -917,13 +917,13 @@ tbody tr:nth-child(even) .name-cell::before {
     color: #ffffff;
   }
 
-  /* 低饱和度的玫瑰粉，避免在靛蓝卡片上过艳 */
+  /* 醒目红色：在靛蓝卡片上用亮一档的珊瑚红 */
   .list td.num .price-cell {
-    color: #f0b6c4;
+    color: #ff6b5e;
   }
 
   .list td.num .price-cell small {
-    color: #e3a2b4;
+    color: #ffa39b;
   }
 
   .list .merchant-tag {
