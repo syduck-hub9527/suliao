@@ -647,18 +647,11 @@ input::placeholder {
     min-width: 0;
   }
 
-  /* 标题保持单行：默认不换行，放不下时由脚本缩小字号，极端情况可横向滑动 */
+  /* 标题正常字号、单行完整显示；长名允许溢出，不缩小也不截断 */
   .list .name-text {
-    flex: 0 1 auto;
-    min-width: 0;
+    flex: 0 0 auto;
     white-space: nowrap;
-    overflow-x: auto;
-    scrollbar-width: none;
-    -webkit-overflow-scrolling: touch;
-  }
-
-  .list .name-text::-webkit-scrollbar {
-    display: none;
+    overflow: visible;
   }
 
   .list .name-cell::before {
