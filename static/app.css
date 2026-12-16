@@ -356,6 +356,7 @@ input::placeholder {
 /* 品名可以截断，但店铺标签永远紧跟其后，不单独换行 */
 .name-text {
   min-width: 0;
+  font-size: 14px;
 }
 
 .merchant-tag {
