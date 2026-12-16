@@ -365,8 +365,8 @@ input::placeholder {
   margin-left: 8px;
   padding: 1px 8px;
   border-radius: 999px;
-  background: rgba(13, 148, 136, 0.12);
-  color: #0f766e;
+  background: rgba(22, 101, 52, 0.10);
+  color: #166534;
   font-size: 11.5px;
   font-weight: 500;
   letter-spacing: 0.01em;
@@ -919,11 +919,11 @@ tbody tr:nth-child(even) .name-cell::before {
     opacity: 0.95;
   }
 
-  /* 青绿色商家标签，在靛蓝卡片上用亮一档的青绿 */
+  /* 深绿色商家标签：浅色底衬托，在靛蓝卡片上仍清晰 */
   .list .merchant-tag {
-    background: rgba(45, 212, 191, 0.16);
-    color: #5eead4;
-    border: 1px solid rgba(94, 234, 212, 0.42);
+    background: rgba(255, 255, 255, 0.9);
+    color: #166534;
+    border: 1px solid rgba(22, 101, 52, 0.28);
   }
 
   .row-actions .btn {
