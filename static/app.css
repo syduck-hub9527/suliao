@@ -642,15 +642,23 @@ input::placeholder {
 
   .list .name-cell {
     grid-area: name;
-    display: block;
+    display: flex;
+    align-items: center;
     min-width: 0;
   }
 
-  /* 品名完整显示、自动换行；店铺标签按行内流跟在最后一个字后面 */
+  /* 标题保持单行：默认不换行，放不下时由脚本缩小字号，极端情况可横向滑动 */
   .list .name-text {
+    flex: 0 1 auto;
     min-width: 0;
-    white-space: normal;
-    overflow-wrap: anywhere;
+    white-space: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .list .name-text::-webkit-scrollbar {
+    display: none;
   }
 
   .list .name-cell::before {

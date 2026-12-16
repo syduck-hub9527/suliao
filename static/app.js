@@ -263,6 +263,25 @@
     el.prev.disabled = state.page <= 1;
     el.next.disabled = state.page >= state.pages;
     el.pageInfo.textContent = '第 ' + state.page + ' / ' + state.pages + ' 页 · 共 ' + state.total + ' 项';
+    fitProductNames();
+  }
+
+  /* 手机端标题单行自适应：先恢复字号，再逐步缩小到放得下（最小 11.5px）。
+     极端长名保持单行，可横向滑动查看完整名称。 */
+  function fitProductNames() {
+    var isMobile = window.matchMedia('(max-width: 640px)').matches;
+    var nodes = el.rows.querySelectorAll('.name-text');
+    Array.prototype.forEach.call(nodes, function (node) {
+      node.style.fontSize = '';
+      if (!isMobile) {
+        return;
+      }
+      var size = 16;
+      while (size > 11.5 && node.scrollWidth > node.clientWidth + 0.5) {
+        size -= 0.5;
+        node.style.fontSize = size + 'px';
+      }
+    });
   }
 
   function renderRow(item) {
@@ -661,6 +680,12 @@
   });
 
   /* ---------- 启动 ---------- */
+
+  var fitTimer = null;
+  window.addEventListener('resize', function () {
+    window.clearTimeout(fitTimer);
+    fitTimer = window.setTimeout(fitProductNames, 120);
+  });
 
   loadMerchants();
   load();
