@@ -184,8 +184,7 @@
   }
 
   el.add.addEventListener('click', function () {
-    // 折叠状态下新增商家时先展开，保存后能直接看到新卡片
-    setCollapsed(false, true);
+    // 保持当前的折叠/展开状态，不因新增商家而自动展开
     showDialog('新增商家', null);
   });
 
