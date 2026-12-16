@@ -12,7 +12,6 @@
 
   var el = {
     q: $('q'),
-    sort: $('sort'),
     clear: $('clear-btn'),
     add: $('add-btn'),
     status: $('status'),
@@ -47,7 +46,6 @@
 
   var state = {
     q: '',
-    sort: 'updated',
     page: 1,
     perPage: PER_PAGE,
     pages: 0,
@@ -90,7 +88,7 @@
   var timer = null;
 
   // 页面结构与脚本版本不匹配时（例如浏览器拿到缓存的旧脚本）直接提示，而不是白屏
-  ['q', 'sort', 'rows', 'status'].forEach(function (key) {
+  ['q', 'rows', 'status'].forEach(function (key) {
     if (!el[key]) {
       var statusEl = document.getElementById('status');
       if (statusEl) {
@@ -195,7 +193,6 @@
   function buildQuery() {
     var params = new URLSearchParams();
     if (state.q) params.set('q', state.q);
-    params.set('sort', state.sort);
     params.set('page', String(state.page));
     params.set('per_page', String(state.perPage));
     return params.toString();
@@ -356,9 +353,7 @@
 
   function clearFilters() {
     el.q.value = '';
-    el.sort.value = 'updated';
     syncFilters();
-    state.sort = 'updated';
     load();
     // 不自动聚焦关键词输入框，避免手机上弹出键盘
   }
@@ -402,12 +397,6 @@
   el.q.addEventListener('search', function () {
     // 部分浏览器在按「搜索」键时只发 search 事件
     hideKeyboard(el.q);
-  });
-
-  el.sort.addEventListener('change', function () {
-    state.sort = el.sort.value;
-    state.page = 1;
-    load();
   });
 
   el.clear.addEventListener('click', clearFilters);

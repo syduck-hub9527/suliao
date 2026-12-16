@@ -156,10 +156,6 @@ body {
   flex: 1 1 320px;
 }
 
-.field-sort {
-  flex: 0 1 150px;
-}
-
 input,
 select,
 button {
@@ -596,10 +592,6 @@ input::placeholder {
   .search {
     gap: 10px;
     padding: 14px;
-  }
-
-  .field-sort {
-    flex: 1 1 40%;
   }
 
   .clear {

@@ -13,10 +13,7 @@ from .search import NAME_MAX_LENGTH, display_name, name_key, query_tokens, relev
 
 bp = Blueprint("api", __name__, url_prefix="/api")
 
-SORTS = ("relevance", "price_asc", "price_desc", "updated")
 ORDER_BY = {
-    "price_asc": "price_fen_per_kg ASC, id ASC",
-    "price_desc": "price_fen_per_kg DESC, id ASC",
     "updated": "updated_at DESC, id DESC",
 }
 DEFAULT_PER_PAGE = 50
@@ -115,11 +112,11 @@ def _validate_price(raw: object) -> tuple[int | None, str | None]:
 @bp.get("/products")
 def list_products():
     query = request.args.get("q", "")
-    sort = (request.args.get("sort") or "updated").strip()
+    tokens = query_tokens(query)
+    # 排序写死：有关键词按相关度，无关键词按最近更新；外部 sort 参数一律忽略
+    sort = "relevance" if tokens else "updated"
 
     fields: dict[str, str] = {}
-    if sort not in SORTS:
-        fields["sort"] = "不支持的排序方式"
 
     try:
         page = _parse_int(request.args.get("page"), 1)
@@ -138,7 +135,7 @@ def list_products():
     conn = get_db()
     clauses: list[str] = []
     params: list[object] = []
-    for token in query_tokens(query):
+    for token in tokens:
         clauses.append("search_text LIKE ? ESCAPE '\\'")
         params.append(f"%{_like(token)}%")
     where = (" WHERE " + " AND ".join(clauses)) if clauses else ""

@@ -174,19 +174,18 @@ class SuliaoAppTestCase(unittest.TestCase):
         keys = [(item["updated_at"], item["id"]) for item in data["items"]]
         self.assertEqual(keys, sorted(keys, reverse=True))
 
-    def test_sort_price_ascending_and_stable(self) -> None:
-        response = self.search(sort="price_asc", per_page=200)
-        items = response.get_json()["items"]
-        self.assertEqual(len(items), 20)
-        prices = [item["price_fen_per_kg"] for item in items]
-        self.assertEqual(prices, sorted(prices))
-        ids = [item["id"] for item in items if item["price_fen_per_kg"] == 910]
-        self.assertEqual(ids, sorted(ids))
+    def test_sorting_is_hardcoded(self) -> None:
+        # 无关键词：按最近更新，外部 sort 参数被忽略
+        plain = self.search(per_page=200, sort="price_asc").get_json()
+        self.assertEqual(plain["sort"], "updated")
+        keys = [(item["updated_at"], item["id"]) for item in plain["items"]]
+        self.assertEqual(keys, sorted(keys, reverse=True))
 
-    def test_sort_price_descending(self) -> None:
-        items = self.search(sort="price_desc", per_page=200).get_json()["items"]
-        prices = [item["price_fen_per_kg"] for item in items]
-        self.assertEqual(prices, sorted(prices, reverse=True))
+        # 有关键词：按相关度，外部 sort 参数被忽略
+        self.post_product({"name": "料", "price": "1"})
+        matched = self.search(q="料", sort="price_desc", per_page=200).get_json()
+        self.assertEqual(matched["sort"], "relevance")
+        self.assertEqual(matched["items"][0]["name"], "料")
 
     def test_pagination(self) -> None:
         first = self.search(per_page=5, page=1).get_json()
