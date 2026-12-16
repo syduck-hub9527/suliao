@@ -382,6 +382,7 @@ input::placeholder {
   font-variant-numeric: tabular-nums;
   font-feature-settings: "tnum" 1;
   white-space: nowrap;
+  color: #d6336c;
 }
 
 .price-cell small {
@@ -912,13 +913,17 @@ tbody tr:nth-child(even) .name-cell::before {
     color: #ffffff;
   }
 
-  .list .name-text,
-  .list td.num .price-cell {
+  .list .name-text {
     color: #ffffff;
   }
 
+  /* 深粉价格，在深色卡片上也保持醒目 */
+  .list td.num .price-cell {
+    color: #d6336c;
+  }
+
   .list td.num .price-cell small {
-    color: rgba(255, 255, 255, 0.78);
+    color: #f783ac;
   }
 
   .list .merchant-tag {
