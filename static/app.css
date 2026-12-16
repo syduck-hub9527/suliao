@@ -382,7 +382,7 @@ input::placeholder {
   font-variant-numeric: tabular-nums;
   font-feature-settings: "tnum" 1;
   white-space: nowrap;
-  color: #d92d20;
+  color: #ff0000;
 }
 
 .price-cell small {
@@ -917,13 +917,14 @@ tbody tr:nth-child(even) .name-cell::before {
     color: #ffffff;
   }
 
-  /* 醒目红色：在靛蓝卡片上用亮一档的珊瑚红 */
+  /* 纯红价格 */
   .list td.num .price-cell {
-    color: #ff6b5e;
+    color: #ff0000;
   }
 
   .list td.num .price-cell small {
-    color: #ffa39b;
+    color: #ff0000;
+    opacity: 0.85;
   }
 
   .list .merchant-tag {
