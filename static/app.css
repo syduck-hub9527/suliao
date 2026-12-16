@@ -160,6 +160,66 @@ body {
   flex: 0 1 150px;
 }
 
+/* 默认折叠的排序抽屉 */
+.sort-drawer {
+  position: relative;
+  flex: 0 0 auto;
+}
+
+.sort-summary {
+  list-style: none;
+  font-size: 14px;
+  gap: 2px;
+}
+
+.sort-summary::-webkit-details-marker {
+  display: none;
+}
+
+.sort-summary::after {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-left: 6px;
+  border-right: 1.6px solid currentColor;
+  border-bottom: 1.6px solid currentColor;
+  transform: translateY(-2px) rotate(45deg);
+  transition: transform var(--dur-ui) var(--ease-out);
+}
+
+.sort-drawer[open] .sort-summary::after {
+  transform: translateY(1px) rotate(-135deg);
+}
+
+.sort-options {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  z-index: 30;
+  min-width: 210px;
+  padding: 10px 12px 12px;
+  background: rgba(255, 255, 255, 0.96);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  border-radius: 12px;
+  box-shadow: 0 16px 36px rgba(35, 42, 71, 0.18);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+.sort-options label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sort-summary::after {
+    transition: none;
+  }
+}
+
 input,
 select,
 button {

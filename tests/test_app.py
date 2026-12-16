@@ -425,6 +425,13 @@ class SuliaoAppTestCase(unittest.TestCase):
         self.assertEqual(blocked.get_json()["error"], "merchant_in_use")
         self.assertIn("还有 1 条货品", blocked.get_json()["message"])
 
+    def test_sort_drawer_is_collapsed_by_default(self) -> None:
+        html = self.client.get("/").get_data(as_text=True)
+        self.assertIn('id="sort-drawer"', html)
+        self.assertNotIn('<details class="sort-drawer" id="sort-drawer" open', html)
+        self.assertIn('id="sort-current"', html)
+        self.assertIn('id="sort"', html)
+
     def test_toast_region_for_duplicate_name(self) -> None:
         html = self.client.get("/").get_data(as_text=True)
         self.assertIn('id="toast"', html)
