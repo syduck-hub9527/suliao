@@ -382,7 +382,7 @@ input::placeholder {
   font-variant-numeric: tabular-nums;
   font-feature-settings: "tnum" 1;
   white-space: nowrap;
-  color: #e00000;
+  color: #f06292;
 }
 
 .price-cell small {
@@ -917,14 +917,14 @@ tbody tr:nth-child(even) .name-cell::before {
     color: #ffffff;
   }
 
-  /* 纯红价格 */
+  /* 樱花粉价格 */
   .list td.num .price-cell {
-    color: #e00000;
+    color: #ffb7c5;
   }
 
   .list td.num .price-cell small {
-    color: #e00000;
-    opacity: 0.85;
+    color: #ffc9d4;
+    opacity: 0.95;
   }
 
   .list .merchant-tag {
