@@ -169,8 +169,9 @@
     } else {
       el.dialog.setAttribute('open', 'open');
     }
-    el.name.focus();
-    el.name.select();
+    // 只打开窗口，不聚焦、不全选商家名
+    el.dialog.setAttribute('tabindex', '-1');
+    el.dialog.focus({ preventScroll: true });
   }
 
   function closeDialog() {
