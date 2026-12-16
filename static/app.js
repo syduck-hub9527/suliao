@@ -368,6 +368,42 @@
     scheduleLoad();
   });
 
+  /* 收起手机软键盘：主动失焦；iOS 个别版本需要 readOnly 兜底 */
+  function hideKeyboard(input) {
+    if (!input) {
+      return;
+    }
+    input.blur();
+    if (document.activeElement === input) {
+      var wasReadOnly = input.readOnly;
+      input.readOnly = true;
+      input.blur();
+      window.setTimeout(function () {
+        input.readOnly = wasReadOnly;
+      }, 60);
+    }
+  }
+
+  // 手机键盘上的「确认 / 搜索」键：立即执行检索并收起键盘
+  el.q.addEventListener('keydown', function (event) {
+    if (event.key !== 'Enter') {
+      return;
+    }
+    event.preventDefault();
+    syncFilters();
+    if (timer) {
+      window.clearTimeout(timer);
+      timer = null;
+    }
+    load();
+    hideKeyboard(el.q);
+  });
+
+  el.q.addEventListener('search', function () {
+    // 部分浏览器在按「搜索」键时只发 search 事件
+    hideKeyboard(el.q);
+  });
+
   el.sort.addEventListener('change', function () {
     state.sort = el.sort.value;
     state.page = 1;
